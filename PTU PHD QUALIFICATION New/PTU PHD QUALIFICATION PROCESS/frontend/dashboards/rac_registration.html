@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAC Registration - PTU PhD Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f5f8fc; color: #172033; }
+    header { background: #004aad; color: white; padding: 22px; text-align: center; }
+    header img { width: 72px; }
+    main { max-width: 1050px; margin: 28px auto; padding: 0 18px; }
+    .panel { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 3px 15px rgba(0,0,0,.1); }
+    h2 { color: #004aad; margin-top: 0; border-bottom: 2px solid #dbe7f6; padding-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #334155; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; background: white; }
+    input[readonly] { background: #eef4fa; }
+    .scholar-fields { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .rac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .rac-heading { font-weight: 700; color: #004aad; margin-bottom: 8px; }
+    .notice { padding: 12px 15px; border-left: 4px solid #e07a2d; background: #fff7ed; margin-bottom: 18px; }
+    .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    button, .back { border: 0; border-radius: 6px; padding: 11px 20px; background: #004aad; color: white; cursor: pointer; font-size: 15px; text-decoration: none; }
+    .back { background: #64748b; }
+    #message { font-weight: 600; }
+    .success { color: #047857; } .error { color: #b91c1c; }
+    @media (max-width: 650px) {
+      .rac-grid { grid-template-columns: 1fr; }
+      .scholar-fields { grid-column: 1 / -1; }
+    }
+    @media (max-width: 430px) { .scholar-fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo">
+    <h1>Research Advisory Committee Registration</h1>
+    <p id="departmentHeading">Loading department...</p>
+  </header>
+  <main>
+    <div class="notice">RAC 1, RAC 2, and RAC 3 must be different faculty members in each section. The Research Director reviews this submission first, then forwards it to the Associate Dean of your department.</div>
+    <div class="notice" id="racFacultyStatus" role="status">Choose a research area to load faculty whose listed specializations match.</div>
+    <form id="racForm">
+      <section class="panel">
+        <h2>Supervisor Details</h2>
+        <div class="grid">
+          <label>Supervisor Name<select id="supervisorName" name="supervisor_name" required></select></label>
+          <label>PTU ID<select id="ptuId" name="gmail_id" required><option value="">Loading department PTU IDs...</option></select></label>
+          <label>Department<input id="department" readonly></label>
+          <div class="scholar-fields">
+            <label>Scholar / Application ID<select id="registrationNumber" name="registration_number" required><option value="">-- Select department applicant --</option></select></label>
+            <label>Scholar Name<input id="scholarName" name="scholar_name" readonly required placeholder="Filled from registration number"></label>
+          </div>
+          <label>Broad Area of Research<select id="broadArea" name="broad_area" required><option value="">Loading...</option></select></label>
+          <label>Supervisor Designation<select name="supervisor_designation" required>
+            <option value="">-- Select designation --</option>
+            <option value="Professor">Professor</option>
+            <option value="Associate Professor">Associate Professor</option>
+          </select></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Co-Supervisor Details</h2>
+        <div class="grid">
+          <label>Co-Supervisor Name<input name="co_supervisor_name" required></label>
+          <label>Co-Supervisor Institute<input name="co_supervisor_institute" required></label>
+          <label>Co-Supervisor Designation<select name="co_supervisor_designation" required>
+            <option value="">-- Select designation --</option>
+            <option value="Professor">Professor</option>
+            <option value="Associate Professor">Associate Professor</option>
+          </select></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>RAC Members from Parent Department</h2>
+        <div class="rac-grid">
+          <label><span class="rac-heading">RAC 1</span><select class="parent-rac" name="parent_rac1" required></select></label>
+          <label><span class="rac-heading">RAC 2</span><select class="parent-rac" name="parent_rac2" required></select></label>
+          <label><span class="rac-heading">RAC 3</span><select class="parent-rac" name="parent_rac3" required></select></label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>RAC Members from Other Departments</h2>
+        <div class="rac-grid">
+          <label><span class="rac-heading">RAC 1</span><select class="other-rac" name="other_rac1" required></select></label>
+          <label><span class="rac-heading">RAC 2</span><select class="other-rac" name="other_rac2" required></select></label>
+          <label><span class="rac-heading">RAC 3</span><select class="other-rac" name="other_rac3" required></select></label>
+        </div>
+      </section>
+      <div class="actions">
+        <a class="back" href="supervisor_dashboard.html">Back to Dashboard</a>
+        <button id="submitRacButton" type="submit" disabled>Save and Send to Research Director</button>
+        <span id="message"></span>
+      </div>
+    </form>
+  </main>
+  <script>
+    const API_URL = '/api';
+    const username = localStorage.getItem('username');
+    const role = localStorage.getItem('role');
+    let options;
+
+    if (!username || role !== 'supervisor') window.location.href = '../index.html';
+
+    function populateFacultySelect(select, members, placeholder) {
+      select.replaceChildren(new Option(placeholder, ''));
+      members.forEach(member => {
+        const department = member.department || 'University';
+        const details = member.specialization
+          ? `${department} — ${member.specialization}`
+          : department;
+        const option = new Option(
+          `${member.full_name} (${details}${member.match_type === 'related' ? '; Related specialty' : ''})`,
+          member.full_name
+        );
+        option.title = member.specialization || '';
+        select.add(option);
+      });
+    }
+
+    function enforceUnique(selector) {
+      const selects = [...document.querySelectorAll(selector)];
+      const refresh = () => {
+        const chosen = selects.map(select => select.value).filter(Boolean);
+        selects.forEach(select => [...select.options].forEach(option => {
+          option.disabled = Boolean(option.value && option.value !== select.value && chosen.includes(option.value));
+        }));
+      };
+      selects.forEach(select => select.addEventListener('change', refresh));
+      refresh();
+    }
+
+    function fillScholarName() {
+      const selectedOption = document.getElementById('registrationNumber').selectedOptions[0];
+      document.getElementById('scholarName').value = selectedOption?.dataset.fullName || '';
+    }
+
+    function populateScholarRegistrations() {
+      const registrationSelect = document.getElementById('registrationNumber');
+      registrationSelect.replaceChildren(new Option('-- Select department applicant --', ''));
+      const seenChoices = new Set();
+      [...(options.eligibleCandidates || [])]
+        .filter(scholar => scholar.registration_number && scholar.full_name)
+        .sort((first, second) =>
+          String(first.registration_number).localeCompare(String(second.registration_number)) ||
+          first.full_name.localeCompare(second.full_name)
+        )
+        .forEach(scholar => {
+          const registrationNumber = String(scholar.registration_number).trim();
+          const fullName = String(scholar.full_name).trim();
+          const isEligibleCandidate = Boolean(scholar.is_eligible_candidate);
+          const isHodQualified = Boolean(scholar.is_hod_qualified);
+          const choiceKey = `${registrationNumber.toUpperCase()}|${fullName.toUpperCase()}`;
+          if (seenChoices.has(choiceKey)) return;
+          seenChoices.add(choiceKey);
+
+          const option = new Option(
+            `${registrationNumber} - ${fullName}${isEligibleCandidate ? ' (Eligible candidate)' : ''}${isHodQualified ? ' (Qualified - RAC registration blocked)' : ''}`,
+            `${isEligibleCandidate ? 'candidate' : 'scholar'}:${choiceKey}`
+          );
+          option.disabled = isHodQualified;
+          option.dataset.registrationNumber = registrationNumber;
+          option.dataset.fullName = fullName;
+          registrationSelect.add(option);
+        });
+    }
+
+    async function loadQualifiedRacFaculty() {
+      const broadArea = document.getElementById('broadArea').value;
+      const status = document.getElementById('racFacultyStatus');
+      const submitButton = document.getElementById('submitRacButton');
+      const parentSelects = [...document.querySelectorAll('.parent-rac')];
+      const otherSelects = [...document.querySelectorAll('.other-rac')];
+      submitButton.disabled = true;
+
+      if (!broadArea) {
+        parentSelects.forEach(select => populateFacultySelect(select, [], '-- Choose a research area first --'));
+        otherSelects.forEach(select => populateFacultySelect(select, [], '-- Choose a research area first --'));
+        status.textContent = 'Choose a research area to load matching faculty specializations.';
+        return;
+      }
+
+      status.textContent = 'Finding direct and, where needed, related listed specializations...';
+      try {
+        const url = `${API_URL}/supervisor/rac/options/${encodeURIComponent(username)}?broad_area=${encodeURIComponent(broadArea)}`;
+        const response = await fetch(url);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not load matching RAC faculty.');
+
+        options.qualifiedParentFaculty = result.qualifiedParentFaculty || [];
+        options.qualifiedOtherFaculty = result.qualifiedOtherFaculty || [];
+        parentSelects.forEach(select => populateFacultySelect(
+          select,
+          options.qualifiedParentFaculty,
+          '-- Select parent-department faculty --'
+        ));
+        otherSelects.forEach(select => populateFacultySelect(
+          select,
+          options.qualifiedOtherFaculty,
+          '-- Select matching faculty from another department --'
+        ));
+        const parentCount = options.qualifiedParentFaculty.length;
+        const otherCount = options.qualifiedOtherFaculty.length;
+        if (parentCount < 3 || otherCount < 3) {
+          status.textContent = `Not enough listed specialists or related faculty yet: ${parentCount} in ${options.supervisor.department} (need 3), ${otherCount} in other departments (need 3). Additional verified faculty specialization data is needed.`;
+          return;
+        }
+
+        const relatedCount = [...options.qualifiedParentFaculty, ...options.qualifiedOtherFaculty]
+          .filter(member => member.match_type === 'related').length;
+        status.textContent = `Showing ${parentCount} ${options.supervisor.department} faculty and ${otherCount} faculty from other departments; ${relatedCount} option(s) are explicitly related specialties. Select three different members in each group.`;
+        submitButton.disabled = false;
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    async function loadOptions() {
+      const response = await fetch(`${API_URL}/supervisor/rac/options/${encodeURIComponent(username)}`);
+      if (!response.ok) throw new Error('Could not load RAC options');
+      options = await response.json();
+      document.getElementById('departmentHeading').textContent = `${options.supervisor.department} Department`;
+      document.getElementById('department').value = options.supervisor.department;
+      const supervisorSelect = document.getElementById('supervisorName');
+      populateFacultySelect(supervisorSelect, options.parentFaculty, '-- Select supervisor --');
+      supervisorSelect.value = options.parentFaculty[0]?.full_name || '';
+      const ptuIdSelect = document.getElementById('ptuId');
+      ptuIdSelect.replaceChildren(new Option('-- Select department PTU ID --', ''));
+      (options.facultyIdentifiers || []).forEach(faculty => {
+        ptuIdSelect.add(new Option(faculty.email, faculty.email));
+      });
+      populateScholarRegistrations();
+      const researchAreaSelect = document.getElementById('broadArea');
+      researchAreaSelect.replaceChildren(new Option('-- Select research area --', ''));
+      options.researchAreas.forEach(area => researchAreaSelect.add(new Option(area, area)));
+      enforceUnique('.parent-rac, .other-rac');
+      await loadQualifiedRacFaculty();
+      researchAreaSelect.addEventListener('change', loadQualifiedRacFaculty);
+      document.getElementById('registrationNumber').addEventListener('change', fillScholarName);
+    }
+
+    document.getElementById('racForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = document.getElementById('message');
+      message.className = '';
+      const formData = Object.fromEntries(new FormData(event.target));
+      formData.supervisor_username = username;
+      const selectedScholar = document.getElementById('registrationNumber').selectedOptions[0];
+      formData.registration_number = selectedScholar?.dataset.registrationNumber || '';
+      formData.scholar_name = selectedScholar?.dataset.fullName || '';
+      try {
+        const response = await fetch(`${API_URL}/supervisor/rac`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(formData) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not save RAC');
+        message.textContent = `Saved and sent to the Research Director (${result.recipient_username}) for review.`;
+        message.className = 'success';
+        event.target.reset();
+        populateFacultySelect(document.getElementById('supervisorName'), options.parentFaculty, '-- Select supervisor --');
+        document.getElementById('supervisorName').value = options.parentFaculty[0]?.full_name || '';
+        populateScholarRegistrations();
+        document.getElementById('department').value = options.supervisor.department;
+        await loadQualifiedRacFaculty();
+      } catch (error) {
+        message.textContent = error.message;
+        message.className = 'error';
+      }
+    });
+
+    loadOptions().catch(error => {
+      document.getElementById('message').textContent = error.message;
+      document.getElementById('message').className = 'error';
+    });
+  </script>
+</body>
+</html>

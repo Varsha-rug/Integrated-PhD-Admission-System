@@ -1,0 +1,108 @@
+*{
+    box-sizing:border-box;
+    font-family:"Segoe UI", Arial, sans-serif;
+}
+
+body{
+    margin:0;
+    min-height:100vh;
+    background:#ffffff; /* plain white background */
+}
+
+/* HEADER */
+.header{
+    width:100%;
+    background:#003366;         /* deep blue header */
+    color:#fff;
+    text-align:center;
+    padding:15px 10px 20px;
+    box-shadow:0 3px 8px rgba(0,0,0,0.2);
+}
+
+.header img{
+    height:80px;
+    margin-bottom:8px;
+}
+
+.header h1{
+    margin:0;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.header p{
+    margin-top:6px;
+    font-size:14px;
+}
+
+/* DASHBOARD CONTENT */
+.content{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:40px;
+}
+
+.login-container{
+    width:600px;
+    padding:25px 30px;
+    background:#f0f4fa; /* light blue background */
+    border-radius:10px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.1);
+}
+
+.login-container h2{
+    text-align:center;
+    color:#003366; /* blue headings */
+}
+
+button{
+    width:120px;
+    height:40px;
+    background:#003366;
+    color:#fff;
+    border:none;
+    border-radius:5px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0052a3;
+}
+
+.ptu-logo {
+  display: block;
+  margin: 15px auto;
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+}
+.dash-title {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #ffcc00; /* golden highlight */
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.logout-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: #003366;
+  color: #fff;
+  border: 2px solid #fff;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.logout-btn:hover {
+  background: #0052a3;
+  border-color: #ffcc00;
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Documents - PTU PhD Portal</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body{font-family:Segoe UI, sans-serif;background:#f6f9ff;padding:30px}
+    .container{max-width:1100px;margin:0 auto;background:#fff;padding:24px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+    h2{color:#004aad}
+    .row{display:flex;gap:12px;margin-bottom:12px}
+    label{width:140px;font-weight:600}
+    select,input{flex:1;padding:8px;border:1px solid #d1d5db;border-radius:6px}
+    /* column widths for coursework grid - tuned to fit container */
+    .col-dept{flex:0 0 80px; width:80px}
+    .col-subject{flex:0 0 220px; width:220px}
+    .col-score{flex:0 0 50px; width:50px; text-align:center; padding:6px; box-sizing:border-box}
+    .col-average{flex:0 0 70px; width:70px; text-align:center}
+    .col-grade{flex:0 0 60px; width:60px; text-align:center}
+    .col-year{flex:0 0 100px; width:100px; text-align:center}
+    .col-mark{flex:0 0 150px; width:150px}
+    .col-mark input[type="file"]{width:100%;box-sizing:border-box;padding:6px}
+    /* ensure inputs don't overflow their columns */
+    .row select, .row input { max-width:100%; box-sizing:border-box }
+    .subjects{border-top:1px solid #eef2ff;padding-top:12px;margin-top:12px}
+    .grade-badge{display:inline-block;padding:6px 10px;border-radius:6px;color:white;margin-left:8px}
+    .eligible{background:#16a34a}
+    .not-eligible{background:#dc2626}
+    .small{font-size:13px;color:#334155}
+    .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+    .btn{background:#004aad;color:#fff;padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+    .btn.secondary{background:#6b7280}
+    .scroll-note{width:100%;overflow:hidden;height:38px;margin:14px 0;background:#fff7ed;border-radius:8px;border:1px solid #f59e0b;display:flex;align-items:center}
+    .coursework-table-wrap{overflow-x:auto}
+    .coursework-table{width:100%;border-collapse:collapse;min-width:900px}
+    .coursework-table th,.coursework-table td{padding:8px;border-bottom:1px solid #dbe3ec;text-align:left;vertical-align:top}
+    .coursework-table th{background:#eff6ff;color:#12355b}
+    .coursework-table input{min-width:90px}
+    .coursework-table input[type="file"]{min-width:190px}
+    .scroll-text{display:inline-block;white-space:nowrap;color:#92400e;font-weight:700;animation:scroll-left 12s linear infinite;font-size:14px;padding-left:100%}
+    @keyframes scroll-left{0%{transform:translateX(0%)}100%{transform:translateX(-100%)}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:12px">
+      <img src="../images/PTU_logo.jpeg" alt="PTU Logo" style="height:64px;width:64px;object-fit:contain" onerror="this.style.display='none'" />
+      <div style="text-align:left">
+        <div style="font-weight:800;color:#004aad;font-size:20px;letter-spacing:1px">PUDUCHERRY TECHNOLOGICAL UNIVERSITY</div>
+        <div style="margin-top:6px;font-size:16px;color:#0b1220">Enter RAC-Assigned Coursework Results</div>
+      </div>
+    </div>
+    <p class="small">Your four RAC-confirmed courses and assigned credits are filled automatically. Select Paid before entering results. Submitted coursework is reviewed by your supervisor, department scrutinizer, and HOD in sequence.</p>
+
+    <section id="racConfirmationPanel" class="subjects" hidden>
+      <h2>Director-Verified RAC Assignment</h2>
+      <p class="small">The finalized members are shown after Research Director verification. The meeting PDF and course details appear after supervisor confirmation.</p>
+      <div class="row"><label>Internal RAC Member</label><input id="confirmedInternalRac" readonly></div>
+      <div class="row"><label>External RAC Member</label><input id="confirmedExternalRac" readonly></div>
+      <div class="row"><label>RAC Meeting PDF</label><span id="confirmedRacMomStatus">Awaiting supervisor confirmation</span><a id="confirmedRacMom" target="_blank" rel="noopener" hidden>Open confirmed PDF</a></div>
+    </section>
+
+    <div class="row">
+      <label for="username">Scholar Username</label>
+      <input id="username" placeholder="PHD20260001" readonly />
+    </div>
+
+
+    <div class="row">
+      <label for="scholarName">Name</label>
+      <input id="scholarName" placeholder="Full name" readonly />
+    </div>
+
+    <div class="row">
+      <label for="regNo">Registration No.</label>
+      <input id="regNo" placeholder="REG-XXXXX" readonly />
+    </div>
+
+    <div class="row">
+      <label for="programme">Programme</label>
+      <input id="programme" placeholder="PhD / MPhil" readonly />
+    </div>
+
+    <div class="row">
+      <label for="dateExam">Date of Examination</label>
+      <input id="dateExam" type="date" />
+    </div>
+
+    <div class="row">
+      <label for="feesStatus">Fees Payment Status</label>
+      <select id="feesStatus">
+        <option value="">Select Status</option>
+        <option value="paid">Paid</option>
+        <option value="not_paid">Not Paid</option>
+      </select>
+    </div>
+    <p id="feeGateNotice" class="small" role="status">Select Paid to enable grade entry and result uploads.</p>
+
+    <div class="row" id="feeReceiptRow" style="display:none; align-items:center;">
+      <label for="feeReceipt">Fee Receipt</label>
+      <input id="feeReceipt" type="file" accept="application/pdf,image/*" />
+    </div>
+
+    <div class="row">
+      <label for="dept">Your Department</label>
+      <input id="dept" readonly>
+    </div>
+
+    <section class="subjects" id="racCourseworkSection">
+      <h2>RAC-Confirmed Course Results</h2>
+      <p class="small">Department, subjects, and credits are assigned in RAC Confirmation and cannot be changed here. Enter marks, grade is calculated automatically, examination year, and attach a result file for each course.</p>
+      <div class="coursework-table-wrap">
+        <table class="coursework-table">
+          <thead><tr><th>#</th><th>Department</th><th>Subject</th><th>Marks / 100</th><th>Grade</th><th>Credits</th><th>Exam Year</th><th>Result File</th></tr></thead>
+          <tbody id="racCourseworkRows"><tr><td colspan="8">Loading RAC-confirmed coursework...</td></tr></tbody>
+        </table>
+      </div>
+      <p id="racCourseworkStatus" class="small" role="status"></p>
+    </section>
+
+    <div class="row">
+      <label>Overall Eligibility</label>
+      <div id="eligibility" class="small">Not calculated</div>
+    </div>
+
+    <div class="row">
+      <label>Publications (if any)</label>
+      <div style="flex:1;display:flex;gap:12px;flex-direction:column">
+        <div style="display:flex;gap:8px">
+          <input type="file" id="publication1" accept="application/pdf,image/*" placeholder="Publication 1" style="flex:1;padding:8px;border:1px solid #d1d5db;border-radius:6px" />
+          <span style="font-size:12px;color:#666;align-self:center">Publication 1</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <input type="file" id="publication2" accept="application/pdf,image/*" placeholder="Publication 2" style="flex:1;padding:8px;border:1px solid #d1d5db;border-radius:6px" />
+          <span style="font-size:12px;color:#666;align-self:center">Publication 2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-note">
+      <div class="scroll-text">The Ph.D scholar is required to obtain a minimum score of 65 out of 100 in the qualifying examination to be eligible for confirmation of provisional registration.</div>
+    </div>
+
+    <div class="row" style="align-items:center; margin-top:24px;">
+      <div style="flex:0 0 140px;width:140px;"></div>
+      <div class="col-dept"></div>
+      <div class="col-subject"></div>
+      <div class="col-mark"></div>
+      <div class="col-grade"></div>
+      <div class="col-year"></div>
+      <div class="col-mark" style="display:flex;gap:8px;justify-content:flex-end;align-items:center;">
+        <button class="btn secondary" onclick="window.location.href='./scholar_dashboard.html'">Cancel</button>
+        <button class="btn" id="generateReportBtn" type="button">Generate Report</button>
+        <button class="btn" id="submitBtn">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/rac_coursework.js?v=20261012-coursework1"></script>
+</body>
+</html>

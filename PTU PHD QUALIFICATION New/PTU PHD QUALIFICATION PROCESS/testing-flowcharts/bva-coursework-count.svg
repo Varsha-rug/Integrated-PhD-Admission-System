@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" role="img" aria-labelledby="title description">
+  <title id="title">Boundary value analysis: coursework registration count</title>
+  <desc id="description">The PTU coursework registration endpoint accepts exactly four courseworks. Boundary tests use three, four, and five courseworks.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #172554; }
+      .title { font-size: 24px; font-weight: 700; }
+      .label { font-size: 18px; }
+      .small { font-size: 16px; font-weight: 700; }
+      .node { fill: #eff6ff; stroke: #2563eb; stroke-width: 2.5; }
+      .decision { fill: #fef3c7; stroke: #d97706; stroke-width: 2.5; }
+      .success { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+      .failure { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
+      .line { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="900" height="590" fill="#ffffff"/>
+  <text x="450" y="38" text-anchor="middle" class="title">Boundary value analysis: Coursework registration</text>
+
+  <ellipse cx="450" cy="90" rx="72" ry="27" class="node"/>
+  <text x="450" y="96" text-anchor="middle" class="label">Start</text>
+  <path d="M450 117 V150" class="line"/>
+
+  <rect x="315" y="150" width="270" height="62" rx="10" class="node"/>
+  <text x="450" y="176" text-anchor="middle" class="label">Submit scholar's coursework</text>
+  <text x="450" y="199" text-anchor="middle" class="label">registration list</text>
+  <path d="M450 212 V250" class="line"/>
+
+  <polygon points="450,250 610,325 450,400 290,325" class="decision"/>
+  <text x="450" y="316" text-anchor="middle" class="label">Does the list contain</text>
+  <text x="450" y="341" text-anchor="middle" class="label">exactly 4 courseworks?</text>
+
+  <path d="M290 325 H165 V435" class="line"/>
+  <text x="215" y="312" class="small">No</text>
+  <rect x="50" y="435" width="230" height="58" rx="10" class="failure"/>
+  <text x="165" y="470" text-anchor="middle" class="label">Reject: exactly 4 required</text>
+  <path d="M165 493 V518" class="line"/>
+  <ellipse cx="165" cy="540" rx="58" ry="22" class="node"/>
+  <text x="165" y="546" text-anchor="middle" class="label">End</text>
+
+  <path d="M610 325 H735 V435" class="line"/>
+  <text x="665" y="312" class="small">Yes</text>
+  <rect x="620" y="435" width="230" height="58" rx="10" class="success"/>
+  <text x="735" y="470" text-anchor="middle" class="label">Continue validation/save</text>
+  <path d="M735 493 V518" class="line"/>
+  <ellipse cx="735" cy="540" rx="58" ry="22" class="node"/>
+  <text x="735" y="546" text-anchor="middle" class="label">End</text>
+
+  <rect x="245" y="585" width="410" height="92" rx="10" class="node"/>
+  <text x="450" y="612" text-anchor="middle" class="small">Boundary test cases (list length)</text>
+  <text x="450" y="637" text-anchor="middle" class="label">3 → Reject | 4 → Accept | 5 → Reject</text>
+  <text x="450" y="663" text-anchor="middle" class="small">Boundary: exactly 4 courseworks</text>
+</svg>

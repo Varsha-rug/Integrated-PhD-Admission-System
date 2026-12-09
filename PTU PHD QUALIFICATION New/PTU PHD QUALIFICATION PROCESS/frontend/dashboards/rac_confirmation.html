@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAC Confirmation - PTU PhD Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f5f8fc; color: #172033; }
+    header { background: #004aad; color: white; padding: 22px; text-align: center; }
+    header img { width: 72px; }
+    main { max-width: 1050px; margin: 28px auto; padding: 0 18px; }
+    .panel { background: white; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 3px 15px rgba(0,0,0,.1); }
+    h2 { color: #004aad; margin-top: 0; border-bottom: 2px solid #dbe7f6; padding-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+    label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #334155; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; background: white; }
+    input[readonly] { background: #eef4fa; }
+    .notice { padding: 12px 15px; border-left: 4px solid #e07a2d; background: #fff7ed; margin-bottom: 18px; }
+    .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    button, .back { border: 0; border-radius: 6px; padding: 11px 20px; background: #004aad; color: white; cursor: pointer; font-size: 15px; text-decoration: none; }
+    .back { background: #64748b; }
+    .status { font-weight: 600; }
+    .success { color: #047857; } .error { color: #b91c1c; }
+    .empty { color: #64748b; }
+    .course-row { display: grid; grid-template-columns: 1fr 1fr 110px; gap: 10px; align-items: center; }
+    .semester-assignment { grid-column: 1 / -1; overflow-x: auto; }
+    .semester-assignment table { width: 100%; border-collapse: collapse; }
+    .semester-assignment th, .semester-assignment td { padding: 10px; border: 1px solid #dbe7f6; text-align: left; }
+    .semester-assignment th { background: #f0f6ff; }
+    .confirmation-documents { display: flex; flex-direction: column; gap: 10px; }
+    .confirmation-documents button { align-self: flex-start; }
+    .course-subject[data-index="3"], .course-subject[data-index="4"] { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo">
+    <h1>RAC Confirmation</h1>
+    <p>Minutes of Meeting and Course Confirmation</p>
+  </header>
+  <main>
+    <div class="notice">Completed Associate Dean RAC selections appear here. The scholar, department, and selected RAC members are fetched automatically.</div>
+    <div id="forms"><p class="empty">Loading completed RAC submissions...</p></div>
+    <div class="actions"><a class="back" href="supervisor_dashboard.html">Back to Dashboard</a></div>
+  </main>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.0/jspdf.umd.min.js"></script>
+  <script>
+    const API_URL = '/api';
+    const username = localStorage.getItem('username');
+    const role = localStorage.getItem('role');
+    let confirmationSubmissions = new Map();
+    if (!username || role !== 'supervisor') window.location.href = '../index.html';
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
+    }
+
+    function getCourseOptionMarkup(courseOptions, selectedCode, placeholder = '-- Select coursework --') {
+      return `<option value="">${placeholder}</option>` + (courseOptions || []).map(course => {
+        const selected = String(selectedCode || '') === String(course.sid) ? 'selected' : '';
+        return `<option value="${escapeHtml(course.sid)}" data-subject="${escapeHtml(course.sname)}" data-credits="${escapeHtml(course.credits)}" ${selected}>${escapeHtml(course.sid)} - ${escapeHtml(course.sname)} (${escapeHtml(course.credits)} credits)</option>`;
+      }).join('');
+    }
+
+    function renderSubmission(item) {
+      const courseOptions = item.courses || [];
+      const completed = Boolean(item.confirmation_submitted_at);
+      const getCourseCredit = (index, code) => {
+        if (completed) return item[`course_credit_${index}`] ?? '';
+        return courseOptions.find(course => String(course.sid) === String(code))?.credits ?? '';
+      };
+      const currentCourseEntries = [
+        { index: 1, code: item.course_code_1 || item.course_code || courseOptions[0]?.sid || '', subject: item.course_subject_1 || item.course_subject || courseOptions[0]?.sname || '', credits: getCourseCredit(1, item.course_code_1 || item.course_code || courseOptions[0]?.sid) },
+        { index: 2, code: item.course_code_2 || courseOptions[1]?.sid || '', subject: item.course_subject_2 || courseOptions[1]?.sname || '', credits: getCourseCredit(2, item.course_code_2 || courseOptions[1]?.sid) },
+        { index: 3, code: item.course_code_3 || '', subject: item.course_subject_3 || '', credits: getCourseCredit(3, item.course_code_3) },
+        { index: 4, code: item.course_code_4 || '', subject: item.course_subject_4 || '', credits: getCourseCredit(4, item.course_code_4) }
+      ];
+
+      return `<section class="panel">
+        <h2>${escapeHtml(item.scholar_name || 'Scholar')} <small>(${escapeHtml(item.broad_area)})</small></h2>
+        <div class="grid">
+          <label>Scholar Name<input value="${escapeHtml(item.scholar_name)}" readonly></label>
+          <label>Registration Number<input value="${escapeHtml(item.registration_number || '')}" readonly></label>
+          <label>Department<input value="${escapeHtml(item.supervisor_department)}" readonly></label>
+          <label>Internal RAC Member<input value="${escapeHtml(item.selected_parent_rac)}" readonly></label>
+          <label>External RAC Member<input value="${escapeHtml(item.selected_other_rac)}" readonly></label>
+          <label>Broad Area of Research<input value="${escapeHtml(item.broad_area)}" readonly></label>
+          <label>Default Coursework I<div class="course-row"><select class="course-code" data-index="1" data-id="${item.id}" disabled>${getCourseOptionMarkup(courseOptions, currentCourseEntries[0].code)}</select><input class="course-subject" data-index="1" data-id="${item.id}" value="${escapeHtml(currentCourseEntries[0].subject)}" readonly placeholder="Subject"><input class="course-credit" data-index="1" data-id="${item.id}" type="number" min="3" max="4" step="1" value="${escapeHtml(currentCourseEntries[0].credits)}" placeholder="Credits" aria-label="Credits for coursework I" readonly></div></label>
+          <label>Default Coursework II<div class="course-row"><select class="course-code" data-index="2" data-id="${item.id}" disabled>${getCourseOptionMarkup(courseOptions, currentCourseEntries[1].code)}</select><input class="course-subject" data-index="2" data-id="${item.id}" value="${escapeHtml(currentCourseEntries[1].subject)}" readonly placeholder="Subject"><input class="course-credit" data-index="2" data-id="${item.id}" type="number" min="3" max="4" step="1" value="${escapeHtml(currentCourseEntries[1].credits)}" placeholder="Credits" aria-label="Credits for coursework II" readonly></div></label>
+          <div class="semester-assignment">
+            <strong>Choose coursework III and IV from related subjects. Assign each course independently: both may be in Odd, both may be in Even, or one may be in each semester.</strong>
+            <table>
+              <thead><tr><th>Semester</th><th>Coursework III</th><th>Coursework IV</th></tr></thead>
+              <tbody>
+                <tr><th>Odd semester</th>
+                  <td><select class="semester-course-code" data-course-index="3" data-semester="Odd" data-id="${item.id}" ${completed ? 'disabled' : ''}>${getCourseOptionMarkup(courseOptions, item.course_semester_3 === 'Odd' ? currentCourseEntries[2].code : '')}</select></td>
+                  <td><select class="semester-course-code" data-course-index="4" data-semester="Odd" data-id="${item.id}" ${completed ? 'disabled' : ''}>${getCourseOptionMarkup(courseOptions, item.course_semester_4 === 'Odd' ? currentCourseEntries[3].code : '')}</select></td>
+                </tr>
+                <tr><th>Even semester</th>
+                  <td><select class="semester-course-code" data-course-index="3" data-semester="Even" data-id="${item.id}" ${completed ? 'disabled' : ''}>${getCourseOptionMarkup(courseOptions, item.course_semester_3 === 'Even' ? currentCourseEntries[2].code : '')}</select></td>
+                  <td><select class="semester-course-code" data-course-index="4" data-semester="Even" data-id="${item.id}" ${completed ? 'disabled' : ''}>${getCourseOptionMarkup(courseOptions, item.course_semester_4 === 'Even' ? currentCourseEntries[3].code : '')}</select></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <input class="course-subject" data-index="3" data-id="${item.id}" value="${escapeHtml(currentCourseEntries[2].subject)}" readonly>
+          <input class="course-subject" data-index="4" data-id="${item.id}" value="${escapeHtml(currentCourseEntries[3].subject)}" readonly>
+          <label>Coursework III Credits<input class="course-credit" data-index="3" data-id="${item.id}" type="number" min="3" max="4" step="1" value="${escapeHtml(currentCourseEntries[2].credits)}" placeholder="Credits" readonly></label>
+          <label>Coursework IV Credits<input class="course-credit" data-index="4" data-id="${item.id}" type="number" min="3" max="4" step="1" value="${escapeHtml(currentCourseEntries[3].credits)}" placeholder="Credits" readonly></label>
+          <p class="notice">Credits load automatically from each selected course. The four courses must total between 15 and 17 credits.</p>
+          <p class="course-credit-total" data-id="${item.id}" role="status">Selected course credits: 0 / 15</p>
+          <div class="confirmation-documents">
+            <label>
+              MOM (Minutes of Meeting) - Upload the downloaded confirmation PDF here
+              <input class="mom" data-id="${item.id}" type="file" accept="application/pdf" ${completed ? '' : 'required'}>
+            </label>
+            <button type="button" class="download-confirmation" data-id="${item.id}">Download RAC Confirmation PDF</button>
+          </div>
+          <label>Programme<select class="programme" data-id="${item.id}" ${completed ? 'disabled' : 'required'}>
+            <option value="">-- Select programme --</option>
+            <option value="PhD Part-time" ${item.programme === 'PhD Part-time' ? 'selected' : ''}>PhD Part-time</option>
+            <option value="PhD Full-time" ${item.programme === 'PhD Full-time' ? 'selected' : ''}>PhD Full-time</option>
+          </select></label>
+        </div>
+        <div class="actions" style="margin-top: 18px;">
+          ${completed ? `<span class="status success">Confirmation submitted on ${escapeHtml(item.confirmation_submitted_at)}</span>` : `<button type="button" class="send-confirmation" data-id="${item.id}" disabled>Send Confirmation</button><span id="message-${item.id}" class="status"></span>`}
+        </div>
+      </section>`;
+    }
+
+    function buildConfirmationPayloadFromForm(submissionId) {
+      const panel = document.querySelector(`.download-confirmation[data-id="${submissionId}"]`)?.closest('.panel');
+      const submission = confirmationSubmissions.get(String(submissionId));
+      if (!panel || !submission) throw new Error('RAC confirmation details could not be loaded.');
+
+      const summary = { ...submission };
+      summary.programme = panel.querySelector(`.programme[data-id="${submissionId}"]`)?.value || '';
+      [1, 2, 3, 4].forEach(index => {
+        const selected = getSelectedCourse(submissionId, index);
+        const credits = panel.querySelector(`.course-credit[data-id="${submissionId}"][data-index="${index}"]`)?.value || '';
+        summary[`course_code_${index}`] = selected.code;
+        summary[`course_subject_${index}`] = selected.subject;
+        summary[`course_credit_${index}`] = selected.credits || credits;
+        if (index >= 3) summary[`course_semester_${index}`] = selected.semester;
+      });
+      return summary;
+    }
+
+    function getSelectedCourse(submissionId, index) {
+      const submission = confirmationSubmissions.get(String(submissionId));
+      const credits = submission?.confirmation_submitted_at
+        ? Number(submission[`course_credit_${index}`]) || 0
+        : null;
+      if (index <= 2) {
+        const select = document.querySelector(`.course-code[data-id="${submissionId}"][data-index="${index}"]`);
+        const option = select?.selectedOptions[0];
+        return {
+          code: select?.value || '',
+          subject: option?.dataset.subject || '',
+          semester: '',
+          credits: (credits ?? Number(option?.dataset.credits)) || 0
+        };
+      }
+
+      const selectedSlots = [...document.querySelectorAll(
+        `.semester-course-code[data-id="${submissionId}"][data-course-index="${index}"]`
+      )].filter(select => select.value);
+      if (selectedSlots.length !== 1) return { code: '', subject: '', semester: '' };
+      const select = selectedSlots[0];
+      return {
+        code: select.value,
+        subject: select.selectedOptions[0]?.dataset.subject || '',
+        semester: select.dataset.semester,
+        credits: (credits ?? Number(select.selectedOptions[0]?.dataset.credits)) || 0
+      };
+    }
+
+    async function downloadConfirmationPdf(submissionId) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('PDF library not available. Please try again or use browser print as PDF.');
+        return;
+      }
+      try {
+        const submission = buildConfirmationPayloadFromForm(submissionId);
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 18;
+        const contentWidth = pageWidth - margin * 2;
+        const centerX = pageWidth / 2;
+        const now = new Date();
+        const meetingDate = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+        const meetingTime = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        const requiredFields = [
+          ['scholar name', submission.scholar_name],
+          ['registration number', submission.registration_number],
+          ['department', submission.supervisor_department],
+          ['internal RAC member', submission.selected_parent_rac],
+          ['external RAC member', submission.selected_other_rac],
+          ['research area', submission.broad_area],
+          ['programme', submission.programme]
+        ];
+        const missingFields = requiredFields.filter(([, value]) => !String(value || '').trim()).map(([label]) => label);
+        if (missingFields.length) {
+          throw new Error(`Missing RAC confirmation details: ${missingFields.join(', ')}.`);
+        }
+
+        const department = String(submission.supervisor_department).trim();
+        const scholarName = String(submission.scholar_name).trim();
+        const registrationNumber = String(submission.registration_number).trim();
+        const supervisorName = String(submission.supervisor_name || '').trim();
+        const researchArea = String(submission.broad_area).trim();
+        const programme = String(submission.programme).replace(/^PhD/i, 'Ph.D');
+        let y = 12;
+
+        const drawParagraph = (text, x, width, options = {}) => {
+          const fontSize = options.fontSize || 10;
+          const lineHeight = options.lineHeight || 4.8;
+          doc.setFont('times', options.bold === false ? 'normal' : 'bold');
+          doc.setFontSize(fontSize);
+          const lines = doc.splitTextToSize(text, width);
+          lines.forEach(line => {
+            doc.text(line, x, y);
+            if (options.underline) {
+              const textWidth = doc.getTextWidth(line);
+              doc.setLineWidth(0.25);
+              doc.line(x, y + 0.7, x + textWidth, y + 0.7);
+            }
+            y += lineHeight;
+          });
+          y += options.after || 0;
+        };
+
+        const logo = document.querySelector('header img');
+        if (logo?.complete && logo.naturalWidth) {
+          doc.addImage(logo, 'JPEG', margin, y - 2, 25, 28);
+        } else if (logo) {
+          console.warn('PTU logo could not be loaded for the RAC confirmation PDF.');
+        }
+
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('times', 'bold');
+        doc.setFontSize(11);
+        doc.text(`DEPARTMENT OF ${department.toUpperCase()}`, centerX + 8, y + 5, {
+          align: 'center',
+          maxWidth: contentWidth - 35
+        });
+        doc.setFontSize(10.5);
+        doc.text('PUDUCHERRY TECHNOLOGICAL UNIVERSITY, PUDUCHERRY - 605 014', centerX + 8, y + 12, {
+          align: 'center',
+          maxWidth: contentWidth - 35
+        });
+        y = 39;
+        drawParagraph(
+          `Minutes of the First Research Advisory Committee meeting in respect of ${scholarName} (Reg. No. ${registrationNumber}), ${programme} Research scholar, Department of ${department}) conducted at ${meetingTime} on ${meetingDate} in the Department of ${department}, Puducherry Technological University, Puducherry - 605 014.`,
+          margin,
+          contentWidth,
+          { fontSize: 10, lineHeight: 4.8, underline: true, after: 7 }
+        );
+
+        drawParagraph('The following members were present in the meeting:', margin + 10, contentWidth - 10, {
+          fontSize: 10,
+          after: 2
+        });
+        const members = [
+          [submission.selected_parent_rac, 'Internal RAC Member'],
+          [submission.selected_other_rac, 'External RAC Member'],
+          [supervisorName, '']
+        ].filter(([name]) => String(name || '').trim());
+        members.forEach(([name, role], index) => {
+          drawParagraph(`${index + 1}. ${String(name).trim()}${role ? ` (${role})` : ''}`, margin + 18, contentWidth - 18, {
+            fontSize: 10,
+            lineHeight: 4.6
+          });
+        });
+        y += 3;
+
+        drawParagraph(
+          `The scholar made a presentation on the research work completed till date. The major area of the research work is ${researchArea}. The candidate answered satisfactorily the queries and the clarifications posed by the Research Advisory Committee (RAC) members.`,
+          margin + 10,
+          contentWidth - 10,
+          { fontSize: 10, lineHeight: 4.8, after: 1.5 }
+        );
+        drawParagraph(
+          'The candidate also submitted a report on the Literature survey and research proposal of the research work. After examining the report and based on the presentation, the committee members declared that the research progress of the candidate is Satisfactory/not Satisfactory.',
+          margin + 10,
+          contentWidth - 10,
+          { fontSize: 10, lineHeight: 4.8, after: 1.5 }
+        );
+        drawParagraph(
+          'Since the progress is satisfactory, the RAC recommends the following courses for the course work. The committee further recommends the candidate to proceed with the research work pertaining to the Ph.D. programme.',
+          margin + 10,
+          contentWidth - 10,
+          { fontSize: 10, lineHeight: 4.8, after: 2 }
+        );
+
+        const columns = [34, contentWidth - 64, 30];
+        const columnX = [margin, margin + columns[0], margin + columns[0] + columns[1]];
+        const tableHeaderHeight = 8.5;
+        doc.setFont('times', 'bold');
+        doc.setFontSize(10);
+        doc.rect(margin, y, contentWidth, tableHeaderHeight, 'S');
+        doc.line(columnX[1], y, columnX[1], y + tableHeaderHeight);
+        doc.line(columnX[2], y, columnX[2], y + tableHeaderHeight);
+        doc.text('Course Code', columnX[0] + columns[0] / 2, y + 5.7, { align: 'center' });
+        doc.text('Course Type', columnX[1] + columns[1] / 2, y + 5.7, { align: 'center' });
+        doc.text('Credits', columnX[2] + columns[2] / 2, y + 5.7, { align: 'center' });
+        y += tableHeaderHeight;
+
+        let totalCredits = 0;
+        [1, 2, 3, 4].forEach(index => {
+          if (index === 3) {
+            const sectionTitle = 'Two advanced level courses offered for PG courses in the broader area of research';
+            const sectionLines = doc.splitTextToSize(sectionTitle, contentWidth - 8);
+            const sectionHeight = Math.max(8.5, sectionLines.length * 4.5 + 3);
+            doc.rect(margin, y, contentWidth, sectionHeight, 'S');
+            doc.setFont('times', 'bold');
+            doc.setFontSize(10);
+            doc.text(sectionLines, centerX, y + 5.2, { align: 'center' });
+            y += sectionHeight;
+          }
+          const code = String(submission[`course_code_${index}`] || '').trim();
+          const subject = String(submission[`course_subject_${index}`] || '').trim();
+          const creditValue = Number(submission[`course_credit_${index}`]);
+          if (!code || !subject || !Number.isFinite(creditValue) || creditValue <= 0) {
+            throw new Error(`Coursework ${index} details are missing or invalid.`);
+          }
+          totalCredits += creditValue;
+          const titleLines = doc.splitTextToSize(subject, columns[1] - 4);
+          const rowHeight = Math.max(10, titleLines.length * 4.5 + 4);
+          doc.rect(margin, y, contentWidth, rowHeight, 'S');
+          doc.line(columnX[1], y, columnX[1], y + rowHeight);
+          doc.line(columnX[2], y, columnX[2], y + rowHeight);
+          doc.setFont('times', 'bold');
+          doc.setFontSize(10);
+          doc.text(code, columnX[0] + columns[0] / 2, y + rowHeight / 2 + 1, { align: 'center' });
+          doc.text(titleLines, columnX[1] + 3, y + 5);
+          const creditText = Number.isInteger(creditValue) ? String(creditValue).padStart(2, '0') : String(creditValue);
+          doc.text(creditText, columnX[2] + columns[2] / 2, y + rowHeight / 2 + 1, { align: 'center' });
+          y += rowHeight;
+        });
+        if (totalCredits < 15 || totalCredits > 17) {
+          throw new Error('The four coursework credits must total between 15 and 17.');
+        }
+
+        doc.rect(margin, y, contentWidth, 9, 'S');
+        doc.line(columnX[2], y, columnX[2], y + 9);
+        doc.setFont('times', 'bold');
+        doc.setFontSize(10);
+        doc.text('Total', columnX[2] - 3, y + 6, { align: 'right' });
+        doc.text(String(totalCredits), columnX[2] + columns[2] / 2, y + 6, { align: 'center' });
+        y += 9;
+
+        const signatureY = pageHeight - 48;
+        if (y + 32 > signatureY) {
+          doc.addPage();
+        }
+        const signatures = [
+          [submission.selected_parent_rac, 'Internal RAC Member'],
+          [submission.selected_other_rac, 'External RAC Member'],
+          [supervisorName, '']
+        ];
+        const signatureWidth = (contentWidth - 20) / signatures.length;
+        signatures.forEach(([name, role], index) => {
+          const x = margin + index * (signatureWidth + 10);
+          const mid = x + signatureWidth / 2;
+          doc.setFont('times', 'bold');
+          doc.setFontSize(9.5);
+          const nameLines = doc.splitTextToSize(String(name || '').toUpperCase(), signatureWidth - 2);
+          doc.text(nameLines, mid, signatureY, { align: 'center' });
+          if (role) {
+            doc.setFont('times', 'normal');
+            doc.setFontSize(9.5);
+            const roleLines = doc.splitTextToSize(role, signatureWidth - 2);
+            doc.text(roleLines, mid, signatureY + nameLines.length * 4.5 + 4, { align: 'center' });
+          }
+        });
+
+        const filename = (submission.scholar_name || 'scholar').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        doc.save(`RAC_Confirmation_${filename}.pdf`);
+      } catch (error) {
+        console.error('Error generating RAC confirmation PDF:', error);
+        alert(`Could not generate the RAC confirmation PDF: ${error.message || error}`);
+      }
+    }
+
+    function isConfirmationReady(submissionId, updateMessage = true) {
+      const selectedCourses = [1, 2, 3, 4].map(index => getSelectedCourse(submissionId, index));
+      const courseCodes = selectedCourses.map(course => course.code);
+      const courseSubjects = selectedCourses.map(course => course.subject);
+      const courseCredits = selectedCourses.map(course => course.credits);
+      const mom = document.querySelector(`.mom[data-id="${submissionId}"]`);
+      const semesters = selectedCourses.slice(2).map(course => course.semester);
+      const programme = document.querySelector(`.programme[data-id="${submissionId}"]`);
+      const btn = document.querySelector(`.send-confirmation[data-id="${submissionId}"]`);
+      const message = document.getElementById(`message-${submissionId}`);
+      const missing = [];
+      if (!courseCodes.every(Boolean) || !courseSubjects.every(Boolean)) missing.push('select all four courseworks');
+      if (new Set(courseCodes.filter(Boolean)).size !== courseCodes.filter(Boolean).length) missing.push('choose different courses');
+      if (semesters.some(semester => !['Odd', 'Even'].includes(semester))) {
+        missing.push('assign each of coursework III and IV to Odd or Even semester (they may be in the same or different semesters)');
+      }
+      const totalCredits = courseCredits.reduce((total, credits) => total + credits, 0);
+      const creditInputs = [...document.querySelectorAll(`.course-credit[data-id="${submissionId}"]`)];
+      const creditsMatchCourses = creditInputs.length === 4 &&
+        courseCredits.every((credits, index) =>
+          [3, 4, 5].includes(credits) && Number(creditInputs[index].value) === credits
+        );
+      const creditStatus = document.querySelector(`.course-credit-total[data-id="${submissionId}"]`);
+      if (creditStatus) creditStatus.textContent = `Selected course credits: ${totalCredits} / 15-17`;
+      if (!creditsMatchCourses || totalCredits < 15 || totalCredits > 17) {
+        missing.push(`select courses whose assigned credits total between 15 and 17 (currently ${totalCredits})`);
+      }
+      if (!programme?.value) missing.push('select a programme');
+      if (!mom?.files?.[0] || mom.files[0].type !== 'application/pdf') missing.push('upload the downloaded confirmation PDF as MOM');
+
+      const ready = missing.length === 0;
+      if (btn && !btn.dataset.submitting) btn.disabled = !ready;
+      if (updateMessage && message && !btn?.dataset.submitting && missing.length) {
+        message.textContent = `To enable Send Confirmation: ${missing.join('; ')}.`;
+        message.className = 'status';
+      } else if (updateMessage && message && ready && !btn?.dataset.submitting) {
+        message.textContent = 'Ready to send confirmation.';
+        message.className = 'status';
+      }
+      return ready;
+    }
+
+    function wireCourseSelectors() {
+      document.querySelectorAll('.course-code').forEach(select => {
+        select.addEventListener('change', () => {
+          isConfirmationReady(select.dataset.id);
+        });
+      });
+
+      document.querySelectorAll('.semester-course-code').forEach(select => {
+        select.addEventListener('change', () => {
+          const submissionId = select.dataset.id;
+          const courseIndex = select.dataset.courseIndex;
+
+          const semesterSelects = [...document.querySelectorAll(`.semester-course-code[data-id="${submissionId}"]`)];
+          semesterSelects
+            .filter(other => other !== select && other.dataset.courseIndex === courseIndex)
+            .forEach(other => { other.value = ''; });
+          if (select.value) {
+            semesterSelects
+              .filter(other => other.dataset.courseIndex !== courseIndex && other.value === select.value)
+              .forEach(other => { other.value = ''; });
+          }
+
+          const defaultCodes = [...document.querySelectorAll(`.course-code[data-id="${submissionId}"]`)]
+            .map(item => item.value).filter(Boolean);
+          semesterSelects.forEach(item => {
+            const selectedElsewhere = [
+              ...defaultCodes,
+              ...semesterSelects
+                .filter(other => other.dataset.courseIndex !== item.dataset.courseIndex)
+                .map(other => other.value)
+            ].filter(Boolean);
+            [...item.options].forEach(option => {
+              option.disabled = Boolean(option.value && option.value !== item.value && selectedElsewhere.includes(option.value));
+            });
+          });
+          [3, 4].forEach(index => {
+            const selectedCourse = getSelectedCourse(submissionId, index);
+            const subjectInput = document.querySelector(
+              `.course-subject[data-id="${submissionId}"][data-index="${index}"]`
+            );
+            const creditInput = document.querySelector(
+              `.course-credit[data-id="${submissionId}"][data-index="${index}"]`
+            );
+            if (subjectInput) subjectInput.value = selectedCourse.subject;
+            if (creditInput) creditInput.value = selectedCourse.code ? selectedCourse.credits : '';
+          });
+          isConfirmationReady(submissionId);
+        });
+      });
+
+      document.querySelectorAll('.mom').forEach(input => {
+        input.addEventListener('change', () => {
+          isConfirmationReady(input.dataset.id);
+        });
+      });
+      document.querySelectorAll('.course-credit').forEach(input => {
+        input.addEventListener('input', () => isConfirmationReady(input.dataset.id));
+      });
+      document.querySelectorAll('.programme').forEach(select => {
+        select.addEventListener('change', () => isConfirmationReady(select.dataset.id));
+      });
+
+      document.querySelectorAll('.download-confirmation').forEach(button => {
+        button.addEventListener('click', () => downloadConfirmationPdf(button.dataset.id));
+      });
+
+      document.querySelectorAll('.send-confirmation').forEach(button => {
+        button.addEventListener('click', () => submitConfirmation(Number(button.dataset.id)));
+        isConfirmationReady(button.dataset.id);
+      });
+    }
+
+    async function loadConfirmations() {
+      const response = await fetch(`${API_URL}/supervisor/rac/confirmations/${encodeURIComponent(username)}`);
+      if (!response.ok) throw new Error('Could not load completed RAC submissions');
+      const submissions = await response.json();
+      confirmationSubmissions = new Map(submissions.map(item => [String(item.id), item]));
+      document.getElementById('forms').innerHTML = submissions.length
+        ? submissions.map(renderSubmission).join('')
+        : '<section class="panel"><p class="empty">No completed RAC selections are available yet.</p></section>';
+      wireCourseSelectors();
+    }
+
+    async function submitConfirmation(submissionId) {
+      const selectedCourses = [1, 2, 3, 4].map(index => getSelectedCourse(submissionId, index));
+      const courseCredits = selectedCourses.map(course => course.credits);
+      const mom = document.querySelector(`.mom[data-id="${submissionId}"]`);
+      const programme = document.querySelector(`.programme[data-id="${submissionId}"]`)?.value || '';
+      const message = document.getElementById(`message-${submissionId}`);
+      const sendButton = document.querySelector(`.send-confirmation[data-id="${submissionId}"]`);
+      if (!mom || !mom.files || !mom.files[0]) { message.textContent = 'Upload the downloaded confirmation PDF as MOM before sending.'; message.className = 'status error'; return; }
+      if (!programme || selectedCourses.some(course => !course.code || !course.subject) ||
+          courseCredits.some(credit => ![3, 4, 5].includes(credit)) ||
+          courseCredits.reduce((total, credit) => total + credit, 0) < 15 ||
+          courseCredits.reduce((total, credit) => total + credit, 0) > 17) {
+        message.textContent = 'Select a programme and four courses whose catalog credits total between 15 and 17, then upload the MOM PDF.';
+        message.className = 'status error';
+        return;
+      }
+      const semester3 = selectedCourses[2].semester;
+      const semester4 = selectedCourses[3].semester;
+      if (new Set(selectedCourses.map(course => course.code)).size !== 4) { message.textContent = 'The four courses must be different.'; message.className = 'status error'; return; }
+      if (![semester3, semester4].every(semester => ['Odd', 'Even'].includes(semester))) { message.textContent = 'Assign each of coursework III and IV to Odd or Even semester; they may be in the same or different semesters.'; message.className = 'status error'; return; }
+      if (mom.files[0].type !== 'application/pdf') { message.textContent = 'MOM must be a PDF file.'; message.className = 'status error'; return; }
+      const formData = new FormData();
+      formData.append('supervisor_username', username);
+      formData.append('submission_id', submissionId);
+      selectedCourses.forEach((course, index) => {
+        formData.append(`course_code_${index + 1}`, course.code);
+        formData.append(`course_subject_${index + 1}`, course.subject);
+        formData.append(`course_credit_${index + 1}`, course.credits);
+      });
+      formData.append('programme', programme);
+      formData.append('course_semester_3', semester3);
+      formData.append('course_semester_4', semester4);
+      formData.append('mom_file', mom.files[0]);
+      if (sendButton) {
+        sendButton.dataset.submitting = 'true';
+        sendButton.disabled = true;
+      }
+      message.textContent = 'Sending...'; message.className = 'status';
+      try {
+        const response = await fetch(`${API_URL}/supervisor/rac/confirm`, { method: 'POST', body: formData });
+        const responseText = await response.text();
+        let result;
+        try {
+          result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+          throw new Error(`Server returned an unreadable response (HTTP ${response.status}).`);
+        }
+        if (!response.ok) throw new Error(result.error || `Could not send confirmation (HTTP ${response.status}).`);
+
+        message.textContent = `${result.message || 'Submitted successfully.'} Returning to your scholars card...`;
+        message.className = 'status success';
+        setTimeout(() => {
+          window.location.href = 'supervisor_dashboard.html?openMyScholars=1';
+        }, 900);
+      } catch (error) {
+        message.textContent = `Could not send confirmation: ${error.message}`;
+        message.className = 'status error';
+        if (sendButton) delete sendButton.dataset.submitting;
+        isConfirmationReady(submissionId, false);
+      }
+    }
+
+    loadConfirmations().catch(error => {
+      document.getElementById('forms').innerHTML = `<section class="panel"><p class="status error">${escapeHtml(error.message)}</p></section>`;
+    });
+  </script>
+</body>
+</html>

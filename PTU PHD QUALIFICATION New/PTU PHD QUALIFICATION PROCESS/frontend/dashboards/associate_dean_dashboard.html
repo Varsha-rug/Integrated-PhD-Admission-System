@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Associate Dean Dashboard</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fb; color: #172033; }
+    header { padding: 28px 20px; text-align: center; background: #12355b; color: white; }
+    header img { width: 76px; }
+    main { max-width: 1100px; margin: 36px auto; padding: 0 20px; }
+    .panel { background: white; border-radius: 10px; padding: 28px; box-shadow: 0 3px 16px rgba(18, 53, 91, .12); }
+    .details { display: grid; gap: 12px; margin: 22px 0; }
+    .details div { padding: 14px; background: #eef4fa; border-left: 4px solid #e07a2d; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+    th, td { padding: 10px; border-bottom: 1px solid #dbe3ec; text-align: left; vertical-align: top; }
+    th { background: #12355b; color: white; }
+    .empty { color: #64748b; }
+    button { padding: 10px 18px; border: 0; border-radius: 6px; background: #12355b; color: white; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    select { width: 100%; padding: 8px; margin: 4px 0; }
+    .selection-form { min-width: 190px; }
+    .completed { color: #047857; font-weight: 700; }
+    .status { color: #92400e; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo">
+    <h1>Associate Dean Dashboard</h1>
+    <p>PTU PhD Qualifying Exam Portal</p>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>Department Oversight</h2>
+      <div class="details">
+        <div><strong>Username:</strong> <span id="username">-</span></div>
+        <div><strong>Department:</strong> <span id="department">-</span></div>
+      </div>
+      <a href="notifications.html">View Department Notifications</a>
+      <button type="button" onclick="goBackToRespectiveDashboard()" style="background:#1e3a8a;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;">← Back to Associate Dean Dashboard</button>
+    </section>
+    <section class="panel">
+      <h2>Director-Approved RAC Submissions</h2>
+      <p>Select one member from each list, then submit your finalized two-member RAC to the Research Director for verification.</p>
+      <div id="racStatus" class="empty">Loading submissions...</div>
+      <table id="racTable" hidden>
+        <thead><tr><th>Supervisor</th><th>Scholar</th><th>Registration Number</th><th>Research Area</th><th>Co-Supervisor</th><th>Parent RAC</th><th>Other RAC</th><th>Select 2 RAC Members</th><th>Status</th></tr></thead>
+        <tbody id="racRows"></tbody>
+      </table>
+    </section>
+  </main>
+  <script>
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (localStorage.getItem('role') !== 'associate_dean') window.location.href = '../index.html';
+    document.getElementById('username').textContent = user.username || localStorage.getItem('username') || '-';
+    document.getElementById('department').textContent = user.department || '-';
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+    async function loadRacSubmissions() {
+      const status = document.getElementById('racStatus');
+      status.hidden = false;
+      status.textContent = 'Loading submissions...';
+      document.getElementById('racTable').hidden = true;
+      try {
+        const response = await fetch(`/api/supervisor/rac/inbox/${encodeURIComponent(user.username)}`);
+        if (!response.ok) throw new Error('Could not load RAC submissions');
+        const submissions = await response.json();
+        if (!submissions.length) { status.textContent = 'No RAC submissions received yet.'; return; }
+        status.hidden = true;
+        document.getElementById('racTable').hidden = false;
+        document.getElementById('racRows').innerHTML = submissions.map(item => `
+          <tr><td>${escapeHtml(item.supervisor_name)}<br><small>${escapeHtml(item.supervisor_department)}</small></td>
+          <td>${escapeHtml(item.scholar_name || '-')}</td><td>${escapeHtml(item.registration_number || '-')}</td>
+          <td>${escapeHtml(item.broad_area)}</td><td>${escapeHtml(item.co_supervisor_name)}<br><small>${escapeHtml(item.co_supervisor_institute)}</small></td>
+          <td>${[item.parent_rac1, item.parent_rac2, item.parent_rac3].map(escapeHtml).join('<br>')}</td>
+          <td>${[item.other_rac1, item.other_rac2, item.other_rac3].map(escapeHtml).join('<br>')}</td>
+          <td class="selection-form">${item.status === 'COMPLETED' || item.status === 'PENDING_DIRECTOR_FINAL' ?
+            `<strong>Parent:</strong> ${escapeHtml(item.selected_parent_rac)}<br><strong>Other:</strong> ${escapeHtml(item.selected_other_rac)}` :
+            `<select id="parent-${item.id}"><option value="">-- Parent RAC --</option>${[item.parent_rac1, item.parent_rac2, item.parent_rac3].map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}</select>
+             <select id="other-${item.id}"><option value="">-- Other RAC --</option>${[item.other_rac1, item.other_rac2, item.other_rac3].map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}</select>
+             <button type="button" class="submit-rac" data-id="${item.id}">Submit Finalized RAC Members</button>
+             <span id="rac-message-${item.id}" role="status"></span>`}</td>
+          <td class="${item.status === 'COMPLETED' ? 'completed' : 'status'}">${item.status === 'PENDING' ? 'Legacy submission' : item.status === 'COMPLETED' ? 'Completed' : item.status === 'PENDING_DIRECTOR_FINAL' ? 'Submitted to Research Director' : 'Awaiting your selection'}</td></tr>`).join('');
+        document.querySelectorAll('.submit-rac').forEach(button => {
+          button.addEventListener('click', () => completeRac(Number(button.dataset.id), button));
+        });
+      } catch (error) { status.hidden = false; status.textContent = error.message; }
+    }
+    async function completeRac(submissionId, button) {
+      const selectedParent = document.getElementById(`parent-${submissionId}`).value;
+      const selectedOther = document.getElementById(`other-${submissionId}`).value;
+      const message = document.getElementById(`rac-message-${submissionId}`);
+      if (!selectedParent || !selectedOther) {
+        message.textContent = 'Select one member from each list before submitting.';
+        return;
+      }
+      if (selectedParent === selectedOther) {
+        message.textContent = 'Choose two different RAC members.';
+        return;
+      }
+      button.disabled = true;
+      message.textContent = 'Submitting finalized members...';
+      try {
+        const response = await fetch('/api/supervisor/rac/select-members', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            associate_dean_username: user.username,
+            submission_id: submissionId,
+            selected_parent_rac: selectedParent,
+            selected_other_rac: selectedOther
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not submit finalized RAC members.');
+        message.textContent = result.message;
+        await loadRacSubmissions();
+      } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+      }
+    }
+    loadRacSubmissions();
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+    function logout() {
+      goBackToResearchDirector();
+    }
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

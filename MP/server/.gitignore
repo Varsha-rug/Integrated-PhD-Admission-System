@@ -1,0 +1,21 @@
+# ==============================================================
+#  server/.gitignore
+#  Excludes all secrets and generated artefacts from Git.
+# ==============================================================
+
+# Environment files — NEVER commit these
+.env
+.env.local
+.env.production
+
+# Node modules
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Runtime artefacts
+.DS_Store
+Thumbs.db

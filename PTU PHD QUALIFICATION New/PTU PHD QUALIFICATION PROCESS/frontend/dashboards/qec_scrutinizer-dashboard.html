@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scrutinizer Dashboard - PTU PhD Portal</title>
+  <style>
+    body {margin:0;font-family:'Segoe UI',sans-serif;background-color:#f8faff;color:#1e293b;}
+    .header{background-color:#004aad;color:white;text-align:center;padding:25px 10px;position:relative;box-shadow:0 3px 10px rgba(0,0,0,0.2);}
+    .ptu-logo{width:90px;display:block;margin:0 auto 8px;}
+    .logout-mini{position:absolute;top:10px;right:12px;background-color:white;color:#004aad;border:1px solid #004aad;font-size:11px;font-weight:600;padding:3px 9px;border-radius:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.15);transition:0.2s;}
+    .logout-mini:hover{background-color:#004aad;color:white;transform:scale(1.05);}
+    .content{padding:20px;max-width:1200px;margin:0 auto;}
+    .tabs{display:flex;gap:10px;margin-bottom:20px;border-bottom:2px solid #ddd;}
+    .tab-btn{padding:12px 20px;background:none;border:none;cursor:pointer;font-size:14px;font-weight:600;color:#666;position:relative;transition:0.3s;}
+    .tab-btn.active{color:#004aad;}
+    .tab-btn.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:3px;background:#004aad;}
+    .tab-content{display:none;}
+    .tab-content.active{display:block;}
+    .scholar-card{background:white;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin:20px 0;padding:20px;}
+    .scholar-header{font-size:18px;font-weight:bold;color:#004aad;margin-bottom:10px;}
+    .scholar-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+    .detail-item{font-size:14px;}
+    .marks-section{margin-top:10px;}
+    .mark-link{color:#004aad;text-decoration:none;font-weight:500;}
+    .mark-link:hover{text-decoration:underline;}
+    .no-scholars{text-align:center;font-size:16px;color:#666;margin:50px 0;}
+    .validation-form{background:#f0f9ff;border-left:4px solid #0284c7;padding:15px;margin-top:15px;border-radius:8px;}
+    .form-group{margin:10px 0;}
+    .form-group label{display:block;font-weight:600;margin-bottom:5px;font-size:14px;}
+    .form-group input, .form-group select, .form-group textarea{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:14px;font-family:inherit;}
+    .form-group textarea{min-height:80px;resize:vertical;}
+    .btn-group{display:flex;gap:8px;margin-top:15px;}
+    .btn{padding:10px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:0.3s;}
+    .btn-approve{background:#16a34a;color:white;}
+    .btn-approve:hover{background:#15803d;transform:scale(1.02);}
+    .btn-reject{background:#dc2626;color:white;}
+    .btn-reject:hover{background:#b91c1c;transform:scale(1.02);}
+    .btn-cancel{background:#6b7280;color:white;}
+    .btn-cancel:hover{background:#4b5563;}
+    .status-badge{display:inline-block;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px;}
+    .status-pending{background:#fef3c7;color:#92400e;}
+    .status-progress{background:#dbeafe;color:#1e40af;}
+    .status-complete{background:#dcfce7;color:#166534;}
+    .coursework-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;}
+    .coursework-table th, .coursework-table td{padding:8px;text-align:left;border:1px solid #ddd;}
+    .coursework-table th{background:#e0e7ff;font-weight:600;}
+    .consolidated-table th, .consolidated-table td{padding:10px 12px;border:1px solid #d1d5db;}
+    .consolidated-table th{background:#e2e8ff;color:#0f172a;font-weight:700;}
+    .consolidated-table td{text-align:center;}
+    .consolidated-wrapper{overflow-x:auto;margin-top:16px;}
+    .validation-summary{background:#fff7ed;padding:15px;border-radius:8px;margin:15px 0;}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>PhD Qualifying Exam Scrutinizer Portal</p>
+    <p id="debug-info" style="font-size: 11px; opacity: 0.7; margin-top: 5px;">User: - | Dept: -</p>
+    <a href="notifications.html" style="display:inline-block;margin:8px;color:white;">View Department Notifications</a>
+    <button type="button" onclick="downloadQualifiedScholarsPdf()" style="display:inline-block;margin:8px;padding:8px 12px;border:0;border-radius:6px;color:#004aad;background:white;font-weight:700;cursor:pointer;">Download Eligible Scholars PDF</button>
+    <button class="logout-mini" onclick="goBackToRespectiveDashboard()" style="right:12px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to PhD Portal</button>
+  </div>
+
+  <div class="content">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('initial-scrutiny', event)">🔷 Step 2: Initial Scrutiny</button>
+      <button class="tab-btn" onclick="switchTab('committee-marks', event)">⭐ Internal Expert Marks</button>
+    </div>
+
+    <!-- Tab 0: Initial Scrutiny (Step 2) -->
+    <div id="initial-scrutiny" class="tab-content active">
+      <h2>Initial Document Scrutiny - Step 2</h2>
+      <p class="small">Verify Academic certificates, ID proof, and Research proposal.</p>
+      <div id="initial-scrutiny-list">Loading scholars...</div>
+    </div>
+
+    <div id="committee-marks" class="tab-content">
+      <h2>Internal Expert Marks — Department Consolidated View</h2>
+      <div id="committee-marks-list"></div>
+    </div>
+
+  </div>
+
+  <!-- Edit Coursework Modal -->
+  <div id="editModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <span class="close" onclick="closeEditModal()">&times;</span>
+      <h2>Edit Coursework Marks & Grades</h2>
+      <div id="editFormContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "";
+    let currentDept = '';
+
+    async function downloadQualifiedScholarsPdf() {
+      const username = localStorage.getItem('username') || '';
+      const status = document.getElementById('debug-info');
+      try {
+        const response = await fetch(
+          `${API_URL}/api/coursework-review/qualified/${encodeURIComponent(username)}/pdf`
+        );
+        if (!response.ok) {
+          const result = await response.json();
+          throw new Error(result.error || 'Could not download the eligible-scholars PDF.');
+        }
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${currentDept || 'department'}_eligible_scholars.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        status.textContent = `PDF download failed: ${error.message}`;
+      }
+    }
+
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+
+    function logout() {
+      goBackToResearchDirector();
+    }
+
+    function switchTab(tabName, event) {
+      // Hide all tabs
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      
+      // Show selected tab
+      document.getElementById(tabName).classList.add('active');
+      if (event && event.currentTarget) event.currentTarget.classList.add('active');
+
+      // Load data only when tab is clicked (on-demand)
+      if (tabName === 'initial-scrutiny') {
+        loadInitialScrutiny();
+      }
+      if (tabName === 'committee-marks') {
+        loadCommitteeMarksConsolidated();
+      }
+    }
+
+    async function loadCommitteeMarksConsolidated() {
+      const listDiv = document.getElementById('committee-marks-list');
+      listDiv.innerHTML = '<p class="no-scholars">Loading committee marks...</p>';
+      try {
+        const username = localStorage.getItem('username') || '';
+        const res = await fetch(
+          `${API_URL}/api/committee/consolidated-marks?username=${encodeURIComponent(username)}`
+        );
+        const data = await res.json();
+        if (res.ok && Array.isArray(data)) {
+          displayCommitteeMarksConsolidated(data);
+        } else {
+          listDiv.innerHTML = '<p class="no-scholars">Error loading committee marks: ' + (data.error || 'Unknown error') + '</p>';
+        }
+      } catch (err) {
+        listDiv.innerHTML = '<p class="no-scholars">Server error: ' + err.message + '</p>';
+      }
+    }
+
+    function displayCommitteeMarksConsolidated(consolidated) {
+      const listDiv = document.getElementById('committee-marks-list');
+      if (!consolidated || consolidated.length === 0) {
+        listDiv.innerHTML = '<p class="no-scholars">No marks submitted by committee members yet.</p>';
+        return;
+      }
+
+      let html = `
+        <div class="consolidated-wrapper">
+          <table class="coursework-table consolidated-table">
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Scholar Name</th>
+                <th>Reg No</th>
+                <th>Department</th>
+                <th>Internal Expert 1</th>
+                <th>Internal Expert 2</th>
+                <th>Average</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      consolidated.forEach((scholar, index) => {
+        const marks = scholar.marks_by_role || {};
+        const ie1 = marks.internal_expert_1?.marks ?? '-';
+        const ie2 = marks.internal_expert_2?.marks ?? '-';
+        const average = scholar.average_marks ?? '-';
+
+        html += `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${scholar.scholar_name}</strong></td>
+            <td>${scholar.registration_no}</td>
+            <td>${scholar.department}</td>
+            <td>${ie1}</td>
+            <td>${ie2}</td>
+            <td><strong>${average}</strong></td>
+          </tr>
+        `;
+      });
+
+      html += `
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      listDiv.innerHTML = html;
+    }
+
+    async function loadScholarDetailsAndPublications() {
+      const listDiv = document.getElementById('scholar-details-list');
+      listDiv.innerHTML = '<p class="no-scholars">Loading scholar details...</p>';
+      
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/department/${currentDept}/scholars`);
+        const data = await res.json();
+        
+        if (!res.ok || !data.scholars) {
+          listDiv.innerHTML = '<p class="no-scholars">Error loading scholars</p>';
+          return;
+        }
+
+        const scholars = data.scholars;
+        
+        // Get consolidated marks for all scholars
+        const marksRes = await fetch(`${API_URL}/api/committee/consolidated-marks`);
+        const consolidatedMarks = await marksRes.json();
+        const marksMap = {};
+        consolidatedMarks.forEach(s => {
+          marksMap[s.scholar_username] = s.marks_by_role || {};
+        });
+
+        // Get publications from localStorage
+        const pubData = JSON.parse(localStorage.getItem('scholarPublications') || '{}');
+
+        if (scholars.length === 0) {
+          listDiv.innerHTML = '<p class="no-scholars">No scholars in your department</p>';
+          return;
+        }
+
+        let html = '';
+        scholars.forEach((scholar, idx) => {
+          const pubs = pubData[scholar.username] || {};
+          const marks = marksMap[scholar.username] || {};
+          
+          // Calculate average marks
+          const markValues = [
+            marks.internal_expert_1?.marks,
+            marks.internal_expert_2?.marks,
+            marks.external_expert_1?.marks,
+            marks.external_expert_2?.marks,
+            marks.hod_chairman?.marks
+          ].filter(m => m !== undefined && m !== null && m !== '');
+          
+          const avgMarks = markValues.length > 0 
+            ? (markValues.reduce((a, b) => a + b, 0) / markValues.length).toFixed(2)
+            : 'Not Evaluated';
+
+          html += `
+            <div class="scholar-card">
+              <div class="scholar-header">
+                ${idx + 1}. ${scholar.full_name} 
+                <span style="font-size:13px;color:#666;font-weight:normal">(${scholar.registration_number})</span>
+              </div>
+              
+              <div class="scholar-details">
+                <div class="detail-item"><strong>Department:</strong> ${scholar.department || 'N/A'}</div>
+                <div class="detail-item"><strong>Programme:</strong> ${scholar.programme || 'N/A'}</div>
+                <div class="detail-item"><strong>Broad Area:</strong> ${scholar.broad_area || 'N/A'}</div>
+                <div class="detail-item"><strong>Research Title:</strong> ${scholar.research_title || 'N/A'}</div>
+                <div class="detail-item"><strong>Guide:</strong> ${scholar.guide_username || 'N/A'}</div>
+                <div class="detail-item"><strong>Overall Status:</strong> ${scholar.overall_status || 'N/A'}</div>
+              </div>
+
+              <div class="marks-section">
+                <strong>Committee Marks Evaluation:</strong>
+                <table style="width:100%;margin-top:8px;font-size:12px;border-collapse:collapse;">
+                  <tr style="background:#f3e8ff;border:1px solid #ddd;">
+                    <td style="padding:6px;border:1px solid #ddd;"><strong>Internal Expert 1:</strong></td>
+                    <td style="padding:6px;border:1px solid #ddd;text-align:center;background:#dcfce7;">${marks.internal_expert_1?.marks || '-'}</td>
+                    <td style="padding:6px;border:1px solid #ddd;"><strong>Internal Expert 2:</strong></td>
+                    <td style="padding:6px;border:1px solid #ddd;text-align:center;background:#fef3c7;">${marks.internal_expert_2?.marks || '-'}</td>
+                  </tr>
+                  <tr style="background:#f3e8ff;border:1px solid #ddd;">
+                    <td style="padding:6px;border:1px solid #ddd;"><strong>External Expert 1:</strong></td>
+                    <td style="padding:6px;border:1px solid #ddd;text-align:center;background:#fed7aa;">${marks.external_expert_1?.marks || '-'}</td>
+                    <td style="padding:6px;border:1px solid #ddd;"><strong>External Expert 2:</strong></td>
+                    <td style="padding:6px;border:1px solid #ddd;text-align:center;background:#fecaca;">${marks.external_expert_2?.marks || '-'}</td>
+                  </tr>
+                  <tr style="background:#ede9fe;border:1px solid #ddd;font-weight:bold;">
+                    <td style="padding:6px;border:1px solid #ddd;"><strong>HOD/Chairman:</strong></td>
+                    <td style="padding:6px;border:1px solid #ddd;text-align:center;background:#e9d5ff;">${marks.hod_chairman?.marks || '-'}</td>
+                    <td style="padding:6px;border:1px solid #ddd;"><strong>Average Marks:</strong></td>
+                    <td style="padding:6px;border:1px solid #ddd;text-align:center;background:#f3e8ff;color:#6b21a8;">${avgMarks}</td>
+                  </tr>
+                </table>
+              </div>
+
+              <div class="marks-section">
+                <strong>📄 Publications Uploaded:</strong>
+                ${pubs.pub1 || pubs.pub2 ? `
+                  <div style="margin-top:8px;">
+                    ${pubs.pub1 ? `
+                      <div style="margin:6px 0;padding:8px;background:#f0f9ff;border-radius:6px;border-left:3px solid #0284c7;">
+                        <strong>Publication 1:</strong> ${pubs.pub1.filename}
+                        <a href="${pubs.pub1.dataUrl}" download="${pubs.pub1.filename}" style="margin-left:8px;color:#0284c7;text-decoration:underline;font-size:12px;">📥 Download</a>
+                      </div>
+                    ` : ''}
+                    ${pubs.pub2 ? `
+                      <div style="margin:6px 0;padding:8px;background:#fef3c7;border-radius:6px;border-left:3px solid #f59e0b;">
+                        <strong>Publication 2:</strong> ${pubs.pub2.filename}
+                        <a href="${pubs.pub2.dataUrl}" download="${pubs.pub2.filename}" style="margin-left:8px;color:#f59e0b;text-decoration:underline;font-size:12px;">📥 Download</a>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : '<p style="color:#666;font-size:13px;margin-top:6px;">No publications uploaded</p>'}
+              </div>
+
+              <div class="marks-section">
+                <strong>Document Status:</strong>
+                <table style="width:100%;margin-top:8px;font-size:12px;border-collapse:collapse;">
+                  <tr style="border:1px solid #ddd;">
+                    <td style="padding:6px;border:1px solid #ddd;">📄 Document Status:</td>
+                    <td style="padding:6px;border:1px solid #ddd;">${scholar.document_status || 'None'}</td>
+                  </tr>
+                  <tr style="border:1px solid #ddd;">
+                    <td style="padding:6px;border:1px solid #ddd;">🎤 Interview Status:</td>
+                    <td style="padding:6px;border:1px solid #ddd;">${scholar.interview_status || 'None'}</td>
+                  </tr>
+                  <tr style="border:1px solid #ddd;">
+                    <td style="padding:6px;border:1px solid #ddd;">✅ Coursework Status:</td>
+                    <td style="padding:6px;border:1px solid #ddd;">${scholar.coursework_status || 'None'}</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          `;
+        });
+
+        listDiv.innerHTML = html;
+      } catch (err) {
+        console.error('Error loading scholar details:', err);
+        listDiv.innerHTML = '<p class="no-scholars">Server error: ' + err.message + '</p>';
+      }
+    }
+
+    // Initialize on page load
+    async function initDashboard() {
+      const username = localStorage.getItem('username');
+      const role = localStorage.getItem('role');
+      if (!username || role !== 'qec_scrutinizer') {
+        alert('Unauthorized access');
+        window.location.href = '../index.html';
+        return;
+      }
+
+      // Extract dept from username, e.g., qec_it -> IT
+      currentDept = username.split('_')[1].toUpperCase();
+      document.getElementById('debug-info').textContent = `User: ${username} | Dept: ${currentDept}`;
+
+      // Load initial scrutiny with timeout
+      try {
+        await Promise.race([
+          loadInitialScrutiny(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 10000))
+        ]);
+      } catch (err) {
+        console.warn('Initial scrutiny load error (non-blocking):', err);
+        document.getElementById('initial-scrutiny-list').innerHTML = '<p class="no-scholars">Click to load data when ready</p>';
+      }
+      loadCommitteeMarksConsolidated();
+    }
+
+    async function loadInitialScrutiny() {
+      try {
+        console.log('Fetching initial scrutiny for dept:', currentDept);
+        const res = await fetch(`${API_URL}/api/scholar/department/${currentDept}/scholars`);
+        const data = await res.json();
+        console.log('Raw data received for initial scrutiny:', data);
+        
+        if (res.ok) {
+          // Get all scholars (not just pending - for testing purposes show all)
+          const allScholars = data.scholars || [];
+          console.log(`Total scholars found: ${allScholars.length} for ${currentDept}`);
+
+          // Get documents for all scholars
+          const scholarsWithDocs = await Promise.all(allScholars.map(async (scholar) => {
+            try {
+              const docRes = await fetch(`${API_URL}/api/scholar/documents/${scholar.username}`);
+              const docs = docRes.ok ? await docRes.json() : [];
+              return { ...scholar, documents: docs };
+            } catch (docErr) {
+              console.warn('Failed to fetch documents for', scholar.username, docErr);
+              return { ...scholar, documents: [] };
+            }
+          }));
+
+          displayInitialScrutiny(scholarsWithDocs);
+        } else {
+          document.getElementById('initial-scrutiny-list').innerHTML = 'Error loading scholars: ' + data.error;
+        }
+      } catch (err) {
+        console.error('Error in loadInitialScrutiny:', err);
+        document.getElementById('initial-scrutiny-list').innerHTML = 'Error loading initial scrutiny: ' + err.message;
+      }
+    }
+
+    async function loadSelectionStatus() {
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/department/${currentDept}/scholars`);
+        const data = await res.json();
+        if (res.ok) {
+          const finished = (data.scholars || []).filter(s => s.overall_status === 'Selection Done' || (s.interview_status === 'Completed' && s.average_marks > 0));
+          displaySelectionStatus(finished);
+        }
+      } catch (err) {
+        document.getElementById('selection-status-list').innerHTML = 'Error loading selection status';
+      }
+    }
+
+    function renderDocLink(documents, type) {
+      const doc = documents.find(d => d.document_type === type);
+      if (!doc) {
+        return `<span style="color:#64748b; font-size:13px;">${type}: not uploaded</span>`;
+      }
+      return `<a class="mark-link" href="${API_URL}/${doc.document_path}" target="_blank">📄 ${type}</a>`;
+    }
+
+    function displaySelectionStatus(scholars) {
+      const listDiv = document.getElementById('selection-status-list');
+      if (scholars.length === 0) {
+        listDiv.innerHTML = '<p class="no-scholars">No scholars have completed the interview phase yet.</p>';
+        return;
+      }
+
+      listDiv.innerHTML = scholars.map(scholar => `
+        <div class="scholar-card" style="border-left: 5px solid #10b981;">
+          <div class="scholar-header">
+            ${scholar.full_name} (${scholar.registration_number})
+            <span class="status-badge status-complete">Selection Done</span>
+          </div>
+          <div class="scholar-details">
+            <div class="detail-item"><strong>Interview Avg:</strong> ${scholar.average_marks}</div>
+            <div class="detail-item" style="color:#059669; font-weight:600;">Verification Done and Validation Complete</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function displayInitialScrutiny(scholars) {
+      const listDiv = document.getElementById('initial-scrutiny-list');
+      if (!scholars || scholars.length === 0) {
+        listDiv.innerHTML = '<p class="no-scholars">📋 No scholars found in your department.</p>';
+        return;
+      }
+
+      listDiv.innerHTML = scholars.map(scholar => `
+        <div class="scholar-card">
+          <div class="scholar-header">
+            ${scholar.full_name || scholar.username} (${scholar.registration_number || 'No Reg Num'})
+            <span class="status-badge status-${scholar.overall_status === 'Verified' ? 'complete' : 'pending'}">${scholar.overall_status || 'Pending'}</span>
+          </div>
+          <div class="scholar-details">
+            <div class="detail-item"><strong>Username:</strong> ${scholar.username}</div>
+            <div class="detail-item"><strong>Department:</strong> ${scholar.department || 'N/A'}</div>
+            <div class="detail-item"><strong>Programme:</strong> ${scholar.programme || 'N/A'}</div>
+            <div class="detail-item"><strong>Research Title:</strong> ${scholar.research_title || 'N/A'}</div>
+          </div>
+          
+          <div style="margin-top:15px; background:#f8fafc; padding:15px; border-radius:8px; border:1px solid #e2e8f0;">
+            <h4 style="margin-top:0;">📂 Documents Submitted (${scholar.documents ? scholar.documents.length : 0})</h4>
+            ${scholar.documents && scholar.documents.length > 0 ? `
+              <ul style="list-style:none;padding:0;">
+                ${scholar.documents.map(doc => `
+                  <li style="padding:6px;border-bottom:1px solid #ddd;">
+                    📄 ${doc.document_name || 'Document'} 
+                    <a href="#" style="color:#0284c7;font-size:12px;margin-left:8px;">View</a>
+                  </li>
+                `).join('')}
+              </ul>
+            ` : `<p style="color:#666;font-size:13px;">No documents uploaded yet</p>`}
+          </div>
+
+          <div class="validation-form">
+            <h4 style="margin-top:0;">✓ Verification Decision</h4>
+            <div class="form-group">
+                <label>Status</label>
+                <select id="status_${scholar.username}">
+                  <option value="Verified">✓ Approved - Academic Certificates Valid</option>
+                  <option value="Rejected">✗ Rejected - Documents Invalid</option>
+                  <option value="Pending">⏳ Pending - Need More Info</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Remark/Comment</label>
+                <textarea id="remark_${scholar.username}" placeholder="Enter verification comment..."></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-approve" onclick="submitInitialScrutiny('${scholar.username}', 'Verified')">✓ APPROVE</button>
+                <button class="btn btn-reject" onclick="submitInitialScrutiny('${scholar.username}', 'Rejected')">✗ REJECT</button>
+                <button class="btn btn-cancel" onclick="submitInitialScrutiny('${scholar.username}', 'Pending')">⏳ PENDING</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitInitialScrutiny(username, status) {
+      const remark = document.getElementById(`remark_${username}`).value;
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/verify-docs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, status, remark })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert(`Document ${status} successfully!`);
+          await loadInitialScrutiny();
+        } else {
+          alert('Error: ' + data.error);
+        }
+      } catch (err) {
+        alert('Server connection error');
+      }
+    }
+
+    async function loadSubmissions() {
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/submissions-for-qec/${currentDept}`);
+        const data = await res.json();
+        if (res.ok) {
+          displaySubmissions(data.submissions || []);
+        } else {
+          document.getElementById('submissions-list').innerHTML = '<p class="no-scholars">Error loading submissions</p>';
+        }
+      } catch (err) {
+        document.getElementById('submissions-list').innerHTML = '<p class="no-scholars">Server not connected</p>';
+      }
+    }
+
+    async function loadConsolidatedSheet() {
+      const listDiv = document.getElementById('consolidated-list');
+      listDiv.innerHTML = '<p class="no-scholars">Loading consolidated assessment sheet...</p>';
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/validated-submissions-for-qec/${currentDept}`);
+        const data = await res.json();
+        if (res.ok) {
+          window.consolidatedSubmissions = data.submissions || [];
+          displayConsolidatedSheet(window.consolidatedSubmissions);
+        } else {
+          listDiv.innerHTML = '<p class="no-scholars">Error loading consolidated sheet</p>';
+        }
+      } catch (err) {
+        listDiv.innerHTML = '<p class="no-scholars">Server not connected</p>';
+      }
+    }
+
+    function displayConsolidatedSheet(submissions) {
+      const listDiv = document.getElementById('consolidated-list');
+      if (submissions.length === 0) {
+        listDiv.innerHTML = '<p class="no-scholars">No validated scholars available yet.</p>';
+        return;
+      }
+
+      listDiv.innerHTML = `
+        <div class="scholar-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div class="scholar-header" style="margin:0;">Validated Scholars Consolidated Sheet</div>
+            <button class="btn btn-approve" onclick="saveConsolidatedScores()">Save Consolidated Scores</button>
+          </div>
+          <div class="consolidated-wrapper">
+            <table class="coursework-table consolidated-table">
+              <thead>
+                <tr>
+                  <th>Sr. No.</th>
+                  <th>Registration No.</th>
+                  <th>Name of Scholar</th>
+                  <th>Eligibility</th>
+                  <th>Chairman</th>
+                  <th>Internal Expert 1</th>
+                  <th>Internal Expert 2</th>
+                  <th>Supervisor</th>
+                  <th>Average</th>
+                  <th>Consolidated Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${submissions.map((submission, index) => {
+                  const supervisor = submission.supervisor_name || 'Not assigned';
+                  const regNo = submission.registration_no || '-';
+                  const eligibilityStatus = submission.eligibility_status || 'Pending';
+                  const chairmanValue = submission.chairman_marks != null ? submission.chairman_marks : '';
+                  const internal1Value = submission.internal_expert_1_marks != null ? submission.internal_expert_1_marks : '';
+                  const internal2Value = submission.internal_expert_2_marks != null ? submission.internal_expert_2_marks : '';
+                  const supervisorValue = submission.supervisor_marks != null ? submission.supervisor_marks : '';
+                  const isEligible = eligibilityStatus === 'Eligible';
+                  const fieldState = isEligible ? '' : 'disabled';
+                  const fieldStyle = isEligible ? 'width:80px;' : 'width:80px;background:#f8fafc;cursor:not-allowed;';
+                  const rowAverage = computeRowAverage({
+                    chairman_marks: submission.chairman_marks,
+                    internal_expert_1_marks: submission.internal_expert_1_marks,
+                    internal_expert_2_marks: submission.internal_expert_2_marks,
+                    supervisor_marks: submission.supervisor_marks
+                  });
+                  return `
+                    <tr>
+                      <td>${index + 1}</td>
+                      <td>${regNo}</td>
+                      <td>${submission.scholar_name || submission.scholar_username || '-'}</td>
+                      <td>${eligibilityStatus}</td>
+                      <td><input type="number" min="0" max="100" id="chairman_${index}" placeholder="0-100" value="${chairmanValue}" style="${fieldStyle}" ${fieldState} oninput="sanitizeScore(this); updateAverageForRow(${index})"></td>
+                      <td><input type="number" min="0" max="100" id="internal1_${index}" placeholder="0-100" value="${internal1Value}" style="${fieldStyle}" ${fieldState} oninput="sanitizeScore(this); updateAverageForRow(${index})"></td>
+                      <td><input type="number" min="0" max="100" id="internal2_${index}" placeholder="0-100" value="${internal2Value}" style="${fieldStyle}" ${fieldState} oninput="sanitizeScore(this); updateAverageForRow(${index})"></td>
+                      <td><input type="number" min="0" max="100" id="supervisor_${index}" placeholder="0-100" value="${supervisorValue}" style="${fieldStyle}" ${fieldState} oninput="sanitizeScore(this); updateAverageForRow(${index})"></td>
+                      <td><span id="average_${index}">${rowAverage}</span></td>
+                      <td>${rowAverage !== '-' ? (parseFloat(rowAverage) >= 65 ? 'Eligible' : 'Not eligible') : 'Pending'}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function sanitizeScore(input) {
+      if (!input) return;
+      let value = Number(input.value);
+      if (Number.isNaN(value)) {
+        input.value = '';
+        return;
+      }
+      if (value > 100) value = 100;
+      if (value < 0) value = 0;
+      input.value = value;
+    }
+
+    function updateAverageForRow(index) {
+      const ids = ['chairman', 'internal1', 'internal2', 'supervisor'];
+      let total = 0;
+      let count = 0;
+
+      ids.forEach(id => {
+        const el = document.getElementById(`${id}_${index}`);
+        if (!el) return;
+        const value = parseFloat(el.value);
+        if (!Number.isNaN(value)) {
+          total += value;
+          count += 1;
+        }
+      });
+
+      const avgEl = document.getElementById(`average_${index}`);
+      if (!avgEl) return;
+      avgEl.textContent = count ? (total / count).toFixed(2) : '-';
+    }
+
+    function computeRowAverage(values) {
+      const marks = [
+        Number(values.chairman_marks),
+        Number(values.internal_expert_1_marks),
+        Number(values.internal_expert_2_marks),
+        Number(values.supervisor_marks)
+      ].filter(v => Number.isFinite(v));
+      if (!marks.length) return '-';
+      const total = marks.reduce((sum, value) => sum + value, 0);
+      return (total / marks.length).toFixed(2);
+    }
+
+    async function saveConsolidatedScores() {
+      if (!window.consolidatedSubmissions || !window.consolidatedSubmissions.length) {
+        alert('No consolidated submissions loaded to save.');
+        return;
+      }
+
+      const scores = window.consolidatedSubmissions.map((submission, index) => {
+        if (submission.eligibility_status !== 'Eligible') {
+          return null;
+        }
+        return {
+          scholar_username: submission.scholar_username,
+          chairman_marks: parseScore(document.getElementById(`chairman_${index}`)),
+          internal_expert_1_marks: parseScore(document.getElementById(`internal1_${index}`)),
+          internal_expert_2_marks: parseScore(document.getElementById(`internal2_${index}`)),
+          supervisor_marks: parseScore(document.getElementById(`supervisor_${index}`))
+        };
+      }).filter(item => item !== null);
+
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/consolidated-scores`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ scores })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          alert('Consolidated scores saved successfully.');
+          loadConsolidatedSheet();
+        } else {
+          alert(`Save failed: ${data.error || JSON.stringify(data)}`);
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    }
+
+    function parseScore(el) {
+      if (!el) return null;
+      const value = parseFloat(el.value);
+      return Number.isNaN(value) ? null : value;
+    }
+
+    function displaySubmissions(submissions) {
+      const listDiv = document.getElementById('submissions-list');
+      if (submissions.length === 0) {
+        listDiv.innerHTML = '<p class="no-scholars">✓ No pending submissions. All documents have been reviewed.</p>';
+        return;
+      }
+
+      listDiv.innerHTML = submissions.map(submission => `
+        <div class="scholar-card">
+          <div class="scholar-header">
+            ${submission.scholar_name} (${submission.registration_no})
+            <span class="status-badge status-pending">${submission.validation_status}</span>
+          </div>
+          <div class="scholar-details">
+            <div class="detail-item"><strong>Username:</strong> ${submission.scholar_username}</div>
+            <div class="detail-item"><strong>Programme:</strong> ${submission.programme}</div>
+            <div class="detail-item"><strong>Department:</strong> ${submission.department}</div>
+            <div class="detail-item"><strong>Exam Date:</strong> ${submission.exam_date}</div>
+            <div class="detail-item"><strong>Fees:</strong> ${submission.fees_status || 'N/A'}</div>
+            <div class="detail-item"><strong>Eligibility:</strong> ${submission.eligibility_status || 'Pending'}</div>
+            <div class="detail-item"><strong>Submitted:</strong> ${formatDate(submission.submitted_at)}</div>
+          </div>
+
+          <h4 style="margin-top:15px;color:#004aad;">📚 Courseworks Submitted 
+            <button class="btn" style="width:auto;padding:6px 12px;margin-left:16px;font-size:12px;" onclick="openEditModal('${submission.scholar_username}', ${JSON.stringify(submission).replace(/"/g, '&quot;')})">✏️ View / Edit Submission</button>
+          </h4>
+          <table class="coursework-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Department</th>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Grade</th>
+                <th>Year</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>${submission.coursework_1_dept}</td>
+                <td>${submission.coursework_1_subject}</td>
+                <td>${submission.coursework_1_marks}</td>
+                <td><strong>${submission.coursework_1_grade}</strong></td>
+                <td>${submission.coursework_1_year || 'N/A'}</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>${submission.coursework_2_dept}</td>
+                <td>${submission.coursework_2_subject}</td>
+                <td>${submission.coursework_2_marks}</td>
+                <td><strong>${submission.coursework_2_grade}</strong></td>
+                <td>${submission.coursework_2_year || 'N/A'}</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>${submission.coursework_3_dept}</td>
+                <td>${submission.coursework_3_subject}</td>
+                <td>${submission.coursework_3_marks}</td>
+                <td><strong>${submission.coursework_3_grade}</strong></td>
+                <td>${submission.coursework_3_year || 'N/A'}</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>${submission.coursework_4_dept}</td>
+                <td>${submission.coursework_4_subject}</td>
+                <td>${submission.coursework_4_marks}</td>
+                <td><strong>${submission.coursework_4_grade}</strong></td>
+                <td>${submission.coursework_4_year || 'N/A'}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="validation-summary">
+            <strong>⚠️ Validation Criteria:</strong><br>
+            • Minimum score required: 65 out of 100<br>
+            • Student grades must be competitive (A or better recommended)<br>
+            • At least one coursework from another department is required
+          </div>
+
+          <div class="validation-form">
+            <h4 style="margin-top:0;">✓ Validate This Submission</h4>
+            <div class="form-group">
+              <label>Eligibility Decision *</label>
+              <select id="eligibility_${submission.scholar_username}" required>
+                <option value="">-- Select Decision --</option>
+                <option value="Eligible">✅ Eligible - Meets all criteria</option>
+                <option value="Not eligible">❌ Not Eligible - Does not meet criteria</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Evaluator Notes (Optional)</label>
+              <textarea id="notes_${submission.scholar_username}" placeholder="Add any comments about the validation decision..."></textarea>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-approve" onclick="submitValidation('${submission.scholar_username}', 'Eligible')">✓ Approve (Eligible)</button>
+              <button class="btn btn-reject" onclick="submitValidation('${submission.scholar_username}', 'Not eligible')">✗ Reject (Not Eligible)</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function submitValidation(username, eligibility) {
+      const notes = document.getElementById(`notes_${username}`)?.value || '';
+      const evaluatorName = localStorage.getItem('username') || 'QEC Evaluator';
+
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/complete-validation/${username}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            eligibility: eligibility,
+            qec_validated_by: evaluatorName,
+            qec_notes: notes || 'Validation completed by QEC evaluator'
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          alert(`✓ Validation completed!\n\nScholar: ${username}\nEligibility: ${eligibility}`);
+          await loadSubmissions();
+          const consolidatedTab = document.getElementById('consolidated');
+          if (consolidatedTab && consolidatedTab.classList.contains('active')) {
+            await loadConsolidatedSheet();
+          }
+        } else {
+          alert('Error: ' + (data.error || 'Validation failed'));
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    }
+
+    async function loadScholars() {
+      try {
+        const res = await fetch(`${API_URL}/api/scrutinizer/scholars/${currentDept}`);
+        const scholars = await res.json();
+        if (res.ok) {
+          displayScholars(scholars);
+        } else {
+          document.getElementById('scholars-list').innerHTML = '<p class="no-scholars">Error loading scholars</p>';
+        }
+      } catch (err) {
+        document.getElementById('scholars-list').innerHTML = '<p class="no-scholars">Server not connected</p>';
+      }
+    }
+
+    function displayScholars(scholars) {
+      const listDiv = document.getElementById('scholars-list');
+      if (scholars.length === 0) {
+        listDiv.innerHTML = '<p class="no-scholars">No scholars found in your department</p>';
+        return;
+      }
+
+      listDiv.innerHTML = scholars.map(scholar => `
+        <div class="scholar-card">
+          <div class="scholar-header">${scholar.scholar_name} (${scholar.regNo})</div>
+          <div class="scholar-details">
+            <div class="detail-item"><strong>Programme:</strong> ${scholar.programme}</div>
+            <div class="detail-item"><strong>Exam Date:</strong> ${scholar.exam_date}</div>
+            <div class="detail-item"><strong>Main Dept:</strong> ${scholar.main_dept}</div>
+            <div class="detail-item"><strong>CGPA:</strong> ${scholar.cgpa || 'N/A'}</div>
+            <div class="detail-item"><strong>Eligible:</strong> ${scholar.eligible ? 'Yes' : 'No'}</div>
+          </div>
+          <div class="marks-section">
+            <strong>Courseworks:</strong><br>
+            1. ${scholar.subject1_name} (${scholar.subject1_id}) - Dept: ${scholar.subject1_dept}, Marks: ${scholar.subject1_marks}, Grade: ${scholar.subject1_grade}
+            ${scholar.subject1_markfile ? `<a class="mark-link" href="${API_URL}/uploads/${scholar.subject1_markfile}" target="_blank">Download Marklist</a>` : 'No file'}<br>
+            2. ${scholar.subject2_name} (${scholar.subject2_id}) - Dept: ${scholar.subject2_dept}, Marks: ${scholar.subject2_marks}, Grade: ${scholar.subject2_grade}
+            ${scholar.subject2_markfile ? `<a class="mark-link" href="${API_URL}/uploads/${scholar.subject2_markfile}" target="_blank">Download Marklist</a>` : 'No file'}<br>
+            3. ${scholar.subject3_name} (${scholar.subject3_id}) - Dept: ${scholar.subject3_dept}, Marks: ${scholar.subject3_marks}, Grade: ${scholar.subject3_grade}
+            ${scholar.subject3_markfile ? `<a class="mark-link" href="${API_URL}/uploads/${scholar.subject3_markfile}" target="_blank">Download Marklist</a>` : 'No file'}<br>
+            4. ${scholar.subject4_name} (${scholar.subject4_id}) - Dept: ${scholar.subject4_dept}, Marks: ${scholar.subject4_marks}, Grade: ${scholar.subject4_grade}
+            ${scholar.subject4_markfile ? `<a class="mark-link" href="${API_URL}/uploads/${scholar.subject4_markfile}" target="_blank">Download Marklist</a>` : 'No file'}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return '--';
+      try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return dateString;
+      }
+    }
+
+    function computeGrade(marks) {
+      marks = parseInt(marks) || 0;
+      if (marks >= 90) return 'S';
+      if (marks >= 80) return 'A';
+      if (marks >= 70) return 'B';
+      if (marks >= 60) return 'C';
+      if (marks >= 50) return 'D';
+      if (marks >= 40) return 'E';
+      return 'F';
+    }
+
+    function openEditModal(username, submission) {
+      const modal = document.getElementById('editModal');
+      const content = document.getElementById('editFormContent');
+      
+      let html = `
+        <div style="max-height:500px; overflow-y:auto;">
+          <p><strong>Scholar:</strong> ${submission.scholar_name} (${submission.scholar_username})</p>
+          <p style="margin: 8px 0 12px; font-size:14px; color:#334155;">
+            <strong>Registration No.:</strong> ${submission.registration_no} &nbsp;|&nbsp;
+            <strong>Programme:</strong> ${submission.programme} &nbsp;|&nbsp;
+            <strong>Department:</strong> ${submission.department} &nbsp;|&nbsp;
+            <strong>Exam Date:</strong> ${submission.exam_date}
+          </p>
+          <p style="margin: 0 0 12px; font-size:14px; color:#334155;">
+            <strong>Fees Status:</strong> ${submission.fees_status || 'N/A'} &nbsp;|&nbsp;
+            <strong>Overall Eligibility:</strong> ${submission.eligibility_status || 'Pending'}
+          </p>
+          <table class="coursework-table" style="margin-bottom:20px;">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Department</th>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Grade</th>
+                <th>Year</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+      
+      for (let i = 1; i <= 4; i++) {
+        const dept = submission[`coursework_${i}_dept`];
+        const subject = submission[`coursework_${i}_subject`];
+        const marks = submission[`coursework_${i}_marks`];
+        const grade = submission[`coursework_${i}_grade`];
+        const year = submission[`coursework_${i}_year`] || '';
+        
+        html += `
+          <tr>
+            <td>${i}</td>
+            <td>${dept}</td>
+            <td>${subject}</td>
+            <td>
+              <input type="number" 
+                id="marks_${i}" 
+                value="${marks}" 
+                min="0" 
+                max="100" 
+                style="width:60px; padding:4px; border:1px solid #ddd; border-radius:4px;"
+                onchange="updateGrade(${i})">
+            </td>
+            <td>
+              <span id="grade_${i}_display" style="font-weight:bold;">${grade}</span>
+              <input type="hidden" id="grade_${i}" value="${grade}">
+            </td>
+            <td>
+              <input type="number" 
+                id="year_${i}" 
+                value="${year}" 
+                placeholder="YYYY" 
+                min="2000" 
+                max="2030" 
+                style="width:70px; padding:4px; border:1px solid #ddd; border-radius:4px;">
+            </td>
+          </tr>
+        `;
+      }
+      
+      html += `
+            </tbody>
+          </table>
+          <div style="background:#f0f4ff; padding:12px; border-radius:6px; margin-bottom:16px;">
+            <strong>Grade Scale:</strong><br>
+            S: 90-100 | A: 80-89 | B: 70-79 | C: 60-69 | D: 50-59 | E: 40-49 | F: <40
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-approve" onclick="saveCoursemarkEdits('${username}')">💾 Save Edits</button>
+            <button class="btn btn-cancel" onclick="closeEditModal()">Cancel</button>
+          </div>
+        </div>
+      `;
+      
+      content.innerHTML = html;
+      modal.style.display = 'block';
+      
+      // Update all grades on load
+      for (let i = 1; i <= 4; i++) {
+        updateGrade(i);
+      }
+    }
+
+    function updateGrade(idx) {
+      const marks = document.getElementById(`marks_${idx}`).value;
+      const grade = computeGrade(marks);
+      document.getElementById(`grade_${idx}_display`).textContent = grade;
+      document.getElementById(`grade_${idx}`).value = grade;
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    async function saveCoursemarkEdits(username) {
+      const editedData = {
+        scholar_username: username,
+        coursework_1_marks: parseInt(document.getElementById('marks_1').value) || 0,
+        coursework_1_grade: document.getElementById('grade_1').value,
+        coursework_1_year: parseInt(document.getElementById('year_1').value) || null,
+        coursework_2_marks: parseInt(document.getElementById('marks_2').value) || 0,
+        coursework_2_grade: document.getElementById('grade_2').value,
+        coursework_2_year: parseInt(document.getElementById('year_2').value) || null,
+        coursework_3_marks: parseInt(document.getElementById('marks_3').value) || 0,
+        coursework_3_grade: document.getElementById('grade_3').value,
+        coursework_3_year: parseInt(document.getElementById('year_3').value) || null,
+        coursework_4_marks: parseInt(document.getElementById('marks_4').value) || 0,
+        coursework_4_grade: document.getElementById('grade_4').value,
+        coursework_4_year: parseInt(document.getElementById('year_4').value) || null
+      };
+
+      try {
+        const res = await fetch(`${API_URL}/api/scholar/update-courseworks/${username}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(editedData)
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          alert('✅ Coursework marks updated successfully!');
+          closeEditModal();
+          await loadSubmissions();
+        } else {
+          alert('Error: ' + (data.error || 'Update failed'));
+        }
+      } catch (err) {
+        alert('Network error: ' + err.message);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initDashboard);
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PTU – PhD Qualifying Exam Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <!-- ✅ Correct relative path -->
+<img src="images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>PhD Qualifying Exam Confirmation Portal</p>
+</div>
+
+<!-- LOGIN CONTENT -->
+<div class="content">
+    <div class="login-container">
+        <h2>Login</h2>
+
+        <label>Username / Registration Number</label>
+        <input type="text" id="username" placeholder="Enter username (scholars: PHD20260001)" autocomplete="username">
+
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter password" autocomplete="current-password">
+
+        <label>User Role</label>
+                <select id="role">
+                        <option value="">--Select Role--</option>
+                        <option value="scholar">Scholar</option>
+                        <option value="supervisor">Supervisor</option>
+                        <option value="committee">Committee Member</option>
+                        <option value="admin">Administrator</option>
+                        <option value="research_director">Research Director</option>
+                        <option value="qec_scrutinizer">PhD QEC Scrutinizer</option>
+                        <option value="department_scrutinizer">Department Coursework Scrutinizer</option>
+                        <option value="department_hod">Department HOD</option>
+                        <option value="associate_dean">Associate Dean</option>
+                </select>
+                <p class="login-role-help">
+                    Coursework reviewers: choose Department Coursework Scrutinizer
+                    (username: scrutinizer_department) or Department HOD
+                    (username: hod_department), using your department suffix.
+                </p>
+
+                <div id="applicationSelectionGroup" hidden>
+                    <label for="applicationSelection">Choose your department application</label>
+                    <select id="applicationSelection">
+                        <option value="">-- Select application --</option>
+                    </select>
+                </div>
+
+                <!-- QEC Scrutinizer login info removed for privacy -->
+
+        <p id="msg" style="color:red;"></p>
+
+        <button type="button" onclick="login()">Login</button>
+    </div>
+
+    <p style="text-align:center; margin-top:10px;">
+      <a href="forgot_password.html" style="color:#b30000; text-decoration:none; font-weight:bold;">
+        Forgot Password?
+      </a>
+    </p>
+</div>
+
+<script src="js/login.js"></script>
+</body>
+</html>

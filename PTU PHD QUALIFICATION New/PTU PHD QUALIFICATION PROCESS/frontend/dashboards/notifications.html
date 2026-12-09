@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Notifications - PTU PhD Portal</title>
+  <style>
+    body {margin:0;font-family:'Segoe UI',sans-serif;background:#f7fbff;color:#1f2937;}
+    .container {max-width:760px;margin:40px auto;padding:20px;}
+    .card {background:#fff;border:1px solid #dbeafe;border-radius:12px;padding:24px;box-shadow:0 8px 24px rgba(59,130,246,0.08);}
+    .heading {font-size:24px;color:#0f172a;margin-bottom:14px;}
+    .message {font-size:16px;line-height:1.7;color:#334155;}
+    .success {background:#dcfce7;border:1px solid #86efac;color:#166534;padding:18px;border-radius:12px;margin-bottom:16px;}
+    .info {background:#eff6ff;border:1px solid #93c5fd;color:#1d4ed8;padding:18px;border-radius:12px;margin-bottom:16px;}
+    .warning {background:#fff7ed;border:1px solid #fde68a;color:#92400e;padding:18px;border-radius:12px;margin-bottom:16px;}
+    a {color:#2563eb;text-decoration:none;}
+    a:hover {text-decoration:underline;}
+    .notification {border-left:4px solid #16a34a;background:#f0fdf4;padding:16px;margin:12px 0;border-radius:8px;}
+    .notification p {margin:8px 0 0;line-height:1.6;}
+    .muted {color:#64748b;font-size:13px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="heading">Notifications</div>
+    <div id="qualificationNotifications" class="card" style="margin-bottom:20px;">
+      <p class="message">Loading qualification notifications...</p>
+    </div>
+    <div id="notificationArea" class="card">
+      <p class="message">Loading your notification summary...</p>
+    </div>
+    <div style="margin-top:20px;">
+      <a id="returnLink" href="../index.html">← Return to Dashboard</a>
+    </div>
+  </div>
+  <script>
+    const API_URL = '';
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    async function loadCourseworkNotifications(username) {
+      const area = document.getElementById('qualificationNotifications');
+      try {
+        const response = await fetch(`${API_URL}/api/coursework-notifications/${encodeURIComponent(username)}`);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not load qualification notifications.');
+        const notifications = result.notifications || [];
+        area.innerHTML = `<h2>Coursework Qualification & Internal Expert Results</h2>${
+          notifications.length
+            ? notifications.map(item => `
+              <article class="notification">
+                <strong>${escapeHtml(item.title)}</strong>
+                <p>${escapeHtml(item.message)}</p>
+                <div class="muted">${escapeHtml(item.department)} · ${escapeHtml(item.created_at)}</div>
+              </article>`).join('')
+            : '<p class="message">No coursework qualification or internal expert result notifications yet.</p>'
+        }`;
+      } catch (error) {
+        area.innerHTML = `<div class="warning"><strong>Unable to load qualification notifications.</strong> ${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    async function loadNotifications() {
+      const username = localStorage.getItem('username');
+      const role = localStorage.getItem('role');
+      const area = document.getElementById('notificationArea');
+      const returnPages = {
+        scholar: 'scholar_dashboard.html',
+        supervisor: 'supervisor_dashboard.html',
+        department_scrutinizer: 'coursework_approval_dashboard.html',
+        department_hod: 'coursework_approval_dashboard.html',
+        qec_scrutinizer: 'qec_scrutinizer-dashboard.html',
+        associate_dean: 'associate_dean_dashboard.html',
+        admin: 'admin_dashboard.html',
+        committee: 'committee_dashboard.html',
+        research_director: 'research_director_dashboard.html'
+      };
+      document.getElementById('returnLink').href = returnPages[role]
+        ? `./${returnPages[role]}`
+        : '../index.html';
+      if (!username) {
+        area.innerHTML = '<div class="warning"><strong>Not signed in.</strong> Please login again from the portal.</div>';
+        return;
+      }
+
+      loadCourseworkNotifications(username);
+      if (role !== 'scholar') {
+        area.innerHTML = '<p class="message">Coursework qualification alerts for this account are shown above.</p>';
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_URL}/api/scholar/submission-status/${username}`);
+        if (resp.status === 404) {
+          area.innerHTML = '<div class="info"><strong>No qualifying-exam submission yet.</strong> Coursework qualification alerts are shown above when available.</div>';
+          return;
+        }
+        if (!resp.ok) {
+          const data = await resp.json().catch(() => ({}));
+          area.innerHTML = `<div class="warning"><strong>Unable to load notifications.</strong> ${data.error || 'Please try again later.'}</div>`;
+          return;
+        }
+
+        const submission = await resp.json();
+        if (!submission || !submission.validation_status) {
+          area.innerHTML = '<div class="info"><strong>No submission found yet.</strong> Submit your qualifying exam documents and check the status later.</div>';
+          return;
+        }
+
+        if (submission.validation_status === 'Validation Complete') {
+          area.innerHTML = `
+            <div class="success">
+              <h3>All works completed..proceed for the next process</h3>
+              <p>Your qualifying exam verification is done and validation is complete.</p>
+              <p><strong>Next step:</strong> Proceed to the next process in the portal.</p>
+            </div>
+            <div class="message">
+              <p><strong>Scholar:</strong> ${submission.scholar_name || username}</p>
+              <p><strong>Eligibility:</strong> ${submission.eligibility_status || 'Pending'}</p>
+              <p><strong>Remarks:</strong> ${submission.qec_notes || 'No notes provided.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        if (submission.validation_status === 'Validation On Process') {
+          area.innerHTML = `
+            <div class="info">
+              <h3>Review in progress</h3>
+              <p>Your submission is currently being reviewed by the QEC scrutinizer.</p>
+            </div>
+            <div class="message">
+              <p><strong>Current status:</strong> ${submission.validation_status}</p>
+              <p>Please check back later for the final validation result.</p>
+            </div>
+          `;
+          return;
+        }
+
+        area.innerHTML = `
+          <div class="warning">
+            <h3>Awaiting validation</h3>
+            <p>Your documents are pending QEC verification and validation.</p>
+          </div>
+          <div class="message">
+            <p><strong>Current status:</strong> ${submission.validation_status}</p>
+            <p>Once the QEC scrutinizers validate your marks and grades, this notification will update automatically.</p>
+          </div>
+        `;
+      } catch (error) {
+        area.innerHTML = `<div class="warning"><strong>Network error:</strong> ${error.message}</div>`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadNotifications);
+  </script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome Administrator - PTU PhD Portal</title>
+  <style>
+    body {margin:0;font-family:'Segoe UI',sans-serif;background-color:#f8faff;color:#1e293b;}
+    .header{background-color:#004aad;color:white;text-align:center;padding:25px 10px;position:relative;box-shadow:0 3px 10px rgba(0,0,0,0.2);}
+    .ptu-logo{width:90px;display:block;margin:0 auto 8px;}
+    .logout-mini{position:absolute;top:10px;right:12px;background-color:white;color:#004aad;border:1px solid #004aad;font-size:11px;font-weight:600;padding:3px 9px;border-radius:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.15);transition:0.2s;}
+    .logout-mini:hover{background-color:#004aad;color:white;transform:scale(1.05);}
+    .content{display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;padding:50px 20px;min-height:calc(100vh - 180px);}
+    .card{width:320px;height:260px;background:white;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,0.1);text-align:center;padding:30px 20px;border-top:6px solid #004aad;transition:0.4s;}
+    .card:hover{transform:translateY(-8px);box-shadow:0 6px 25px rgba(0,0,0,0.15);}
+    .card h3{color:#004aad;}
+    .btn{background-color:#004aad;color:white;border:none;padding:10px 22px;border-radius:8px;font-size:15px;cursor:pointer;transition:0.3s;}
+    .btn:hover{background-color:#1e56d8;transform:scale(1.05);}
+  </style>
+  <style>
+    .tabs{display:flex;gap:10px;margin:20px 0;border-bottom:2px solid #ddd; padding: 0 20px;}
+    .tab-btn{padding:12px 20px;background:none;border:none;cursor:pointer;font-size:14px;font-weight:600;color:#666;position:relative;transition:0.3s;}
+    .tab-btn.active{color:#004aad;}
+    .tab-btn.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:3px;background:#004aad;}
+    .tab-content{display:none; padding: 20px;}
+    .tab-content.active{display:block;}
+    .scholar-card{background:white;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin:20px 0;padding:20px;}
+    .scholar-header{font-size:18px;font-weight:bold;color:#004aad;margin-bottom:10px;}
+    .scholar-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+    .validation-form{background:#f0f9ff;border-left:4px solid #004aad;padding:15px;margin-top:15px;border-radius:8px;}
+    .form-group{margin:10px 0;}
+    .form-group label{display:block;font-weight:600;margin-bottom:5px;font-size:14px;}
+    .form-group input, .form-group select{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:14px;}
+    .btn-group{display:flex;gap:8px;margin-top:15px;}
+    .btn-submit{background:#16a34a;color:white;}
+    .no-scholars{text-align:center;font-size:16px;color:#666;margin:50px 0;}
+    .all-scholars-summary{margin:0 20px 15px;color:#475569;font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>PhD Qualifying Exam Admin Portal</p>
+    <button class="logout-mini" onclick="goBackToRespectiveDashboard()" style="right:12px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to PhD Portal</button>
+  </div>
+
+  <div class="tabs">
+        <button class="tab-btn" onclick="switchTab('allScholars', event)">👥 All Scholars</button>
+    <button class="tab-btn active" onclick="switchTab('scheduling', event)">📅 Step 5: DC Scheduling</button>
+    <button class="tab-btn" onclick="switchTab('approval', event)">✅ Step 10: Final Approval</button>
+    <button class="tab-btn" onclick="switchTab('feeValidation', event)">💳 Fee Validation</button>
+  </div>
+
+    <div id="allScholars" class="tab-content">
+        <h2>All Scholars</h2>
+        <p>Complete scholar and RAC assignment details from every department.</p>
+        <div id="all-scholars-summary" class="all-scholars-summary">Loading...</div>
+        <div id="all-scholars-list">Loading...</div>
+    </div>
+
+  <div id="scheduling" class="tab-content active">
+    <h2>DC Meeting Scheduling</h2>
+    <p>Schedule meetings for scholars whose interviews are completed.</p>
+    <div id="scheduling-list">Loading...</div>
+  </div>
+
+  <div id="approval" class="tab-content">
+    <h2>Final Coursework Approval</h2>
+    <p>Review and finalize coursework assignment for scholars.</p>
+    <div id="approval-list">Loading...</div>
+    <div id="revision-list" style="margin-top:30px;">Loading...</div>
+  </div>
+
+    <div id="feeValidation" class="tab-content">
+        <h2>Fee Receipt Validation</h2>
+        <p>Validate uploaded fee receipts submitted by scholars.</p>
+        <div id="fee-validation-list">Loading...</div>
+    </div>
+
+  <script>
+    const API_URL = "/api";
+
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+
+    function logout() {
+      goBackToResearchDirector();
+    }
+
+    function switchTab(tabName, event) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      if (event && event.target) {
+        event.target.classList.add('active');
+      }
+            loadData();
+            if (tabName === 'feeValidation') loadFeeReceipts();
+    }
+
+    async function loadData() {
+        const schedulingList = document.getElementById('scheduling-list');
+        const approvalList = document.getElementById('approval-list');
+        try {
+            // Fetch subjects for course name mapping
+            const subjectsRes = await fetch(`${API_URL}/supervisor/available-courses`);
+            const subjects = await subjectsRes.json();
+            const courseMap = {};
+            subjects.forEach(course => {
+                courseMap[course.sid] = course.sname;
+            });
+
+            const allScholarsRes = await fetch(`${API_URL}/admin/all-scholars`);
+            if (!allScholarsRes.ok) {
+                throw new Error(`Server returned ${allScholarsRes.status}`);
+            }
+            const allData = await allScholarsRes.json();
+            const scholars = allData.scholars || [];
+            displayAllScholars(scholars);
+            const confirmedScholars = scholars.filter(scholar => scholar.rac_status === 'COMPLETED');
+
+            // Step 5: Interview Completed, ready for DC Scheduling
+            const forScheduling = confirmedScholars.filter(s => s.overall_status === 'Selection Done' || (s.interview_status === 'Completed' && s.dc_status === 'None'));
+            displayScheduling(forScheduling, courseMap);
+
+            // Step 10: Coursework Approved by Committee, ready for Final Admin Approval
+            const forApproval = confirmedScholars.filter(s => s.overall_status === 'Approved');
+            const forRevision = confirmedScholars.filter(s => s.overall_status === 'Revision Requested');
+            displayApproval(forApproval, courseMap);
+            displayRevisions(forRevision, courseMap);
+
+        } catch (err) {
+            console.error(err);
+            const allScholarsList = document.getElementById('all-scholars-list');
+            if (allScholarsList) allScholarsList.innerHTML = '<p class="no-scholars">Could not load scholar details.</p>';
+            schedulingList.innerHTML = '<p class="no-scholars">⚠️ Could not load scheduling data. Please refresh or check the backend.</p>';
+            approvalList.innerHTML = '<p class="no-scholars">⚠️ Could not load approval data. Please refresh or check the backend.</p>';
+            const revisionList = document.getElementById('revision-list');
+            if (revisionList) revisionList.innerHTML = '<p class="no-scholars">⚠️ Could not load revision data. Please refresh or check the backend.</p>';
+        }
+    }
+
+    function displayScheduling(scholars, courseMap) {
+        const listDiv = document.getElementById('scheduling-list');
+        if (scholars.length === 0) {
+            listDiv.innerHTML = '<p class="no-scholars">✓ No scholars pending DC scheduling.</p>';
+            return;
+        }
+
+        listDiv.innerHTML = scholars.map(scholar => `
+            <div class="scholar-card">
+                <div class="scholar-header">${scholar.full_name || scholar.username}</div>
+                <div class="scholar-details">
+                    ${racDetails(scholar)}
+                    <div class="detail-item"><strong>Interview Avg:</strong> ${scholar.average_marks}</div>
+                    <div class="detail-item"><strong>Research:</strong> ${scholar.research_title || 'N/A'}</div>
+                </div>
+                <div class="validation-form">
+                    <h4 style="margin-top:0;">Schedule DC Meeting</h4>
+                    <div style="display:flex; gap:10px;">
+                        <input type="date" id="date_${scholar.username}" min="${new Date().toISOString().split('T')[0]}">
+                        <input type="time" id="time_${scholar.username}">
+                        <input type="text" id="venue_${scholar.username}" placeholder="Venue/Link">
+                    </div>
+                    <button class="btn btn-submit" style="margin-top:10px;" onclick="scheduleDC('${scholar.username}')">Schedule Meeting</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function displayAllScholars(scholars) {
+        const summary = document.getElementById('all-scholars-summary');
+        const listDiv = document.getElementById('all-scholars-list');
+        const confirmedScholars = scholars.filter(scholar => scholar.rac_status === 'COMPLETED');
+        summary.textContent = `${confirmedScholars.length} RAC-confirmed scholar${confirmedScholars.length === 1 ? '' : 's'} across all departments`;
+        if (confirmedScholars.length === 0) {
+            listDiv.innerHTML = '<p class="no-scholars">No scholars with confirmed RAC members found.</p>';
+            return;
+        }
+
+        listDiv.innerHTML = confirmedScholars.map(scholar => `
+            <div class="scholar-card">
+                <div class="scholar-header">${scholar.full_name || scholar.username}</div>
+                <div class="scholar-details">
+                    <div class="detail-item"><strong>Username:</strong> ${scholar.username || 'N/A'}</div>
+                    <div class="detail-item"><strong>Registration No:</strong> ${scholar.registration_number || 'N/A'}</div>
+                    <div class="detail-item"><strong>Department:</strong> ${scholar.department || 'N/A'}</div>
+                    <div class="detail-item"><strong>Programme:</strong> ${scholar.programme || 'PhD'}</div>
+                    <div class="detail-item"><strong>Broad Area:</strong> ${scholar.broad_area || 'N/A'}</div>
+                    <div class="detail-item"><strong>Research Title:</strong> ${scholar.research_title || 'N/A'}</div>
+                    <div class="detail-item"><strong>Interview Average:</strong> ${scholar.average_marks ?? 'N/A'}</div>
+                    <div class="detail-item"><strong>Interview Status:</strong> ${scholar.interview_status || 'N/A'}</div>
+                    <div class="detail-item"><strong>DC Status:</strong> ${scholar.dc_status || 'N/A'}</div>
+                    <div class="detail-item"><strong>Coursework Status:</strong> ${scholar.coursework_status || 'N/A'}</div>
+                    <div class="detail-item"><strong>Course 1:</strong> ${courseDetails(scholar, 1)}</div>
+                    <div class="detail-item"><strong>Course 2:</strong> ${courseDetails(scholar, 2)}</div>
+                    <div class="detail-item"><strong>Course 3:</strong> ${courseDetails(scholar, 3)}</div>
+                    <div class="detail-item"><strong>Course 4:</strong> ${courseDetails(scholar, 4)}</div>
+                    <div class="detail-item"><strong>Overall Status:</strong> ${scholar.overall_status || 'N/A'}</div>
+                    ${racDetails(scholar)}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function scheduleDC(username) {
+        const dateInput = document.getElementById(`date_${username}`);
+        const timeInput = document.getElementById(`time_${username}`);
+        const venueInput = document.getElementById(`venue_${username}`);
+        const date = dateInput.value;
+        const time = timeInput.value;
+        const venue = venueInput.value;
+        if (!date || !time || !venue) {
+            alert('Date, time, and venue are all required.');
+            return;
+        }
+        const selectedDate = new Date(date);
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        selectedDate.setHours(0,0,0,0);
+        if (selectedDate < today) {
+            alert('Please choose today or a future date for the DC meeting.');
+            return;
+        }
+
+        const payload = { username, date, time, venue };
+        try {
+            const res = await fetch(`${API_URL}/admin/schedule-dc`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert('DC Meeting Scheduled!');
+                loadData();
+            } else {
+                alert('Error: ' + (data.error || 'Unable to schedule DC')); 
+            }
+        } catch (err) { alert('Error scheduling DC'); }
+    }
+
+    function displayApproval(scholars, courseMap) {
+        const listDiv = document.getElementById('approval-list');
+        if (scholars.length === 0) {
+            listDiv.innerHTML = '<p class="no-scholars">✓ No scholars pending final approval.</p>';
+            return;
+        }
+
+        listDiv.innerHTML = scholars.map(scholar => `
+            <div class="scholar-card">
+                <div class="scholar-header">${scholar.full_name || scholar.username}</div>
+                <div class="scholar-details" style="background:#f0f9ff; padding:10px; border-radius:8px;">
+                    ${racDetails(scholar)}
+                    <div class="detail-item"><strong>Course 1:</strong> ${scholar.course_1 ? `${scholar.course_1} - ${courseMap[scholar.course_1] || 'Unknown'}` : 'N/A'}</div>
+                    <div class="detail-item"><strong>Course 2:</strong> ${scholar.course_2 ? `${scholar.course_2} - ${courseMap[scholar.course_2] || 'Unknown'}` : 'N/A'}</div>
+                    <div class="detail-item"><strong>Course 3:</strong> ${scholar.course_3 ? `${scholar.course_3} - ${courseMap[scholar.course_3] || 'Unknown'}` : 'N/A'}</div>
+                    <div class="detail-item"><strong>Course 4:</strong> ${scholar.course_4 ? `${scholar.course_4} - ${courseMap[scholar.course_4] || 'Unknown'}` : 'N/A'}</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-submit" style="background:#004aad" onclick="finalApproval('${scholar.username}')">GRANT FINAL APPROVAL</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function displayRevisions(scholars, courseMap) {
+        const listDiv = document.getElementById('revision-list');
+        if (scholars.length === 0) {
+            listDiv.innerHTML = '<p class="no-scholars">✓ No revision requests from committee.</p>';
+            return;
+        }
+
+        listDiv.innerHTML = scholars.map(scholar => `
+            <div class="scholar-card">
+                <div class="scholar-header">${scholar.full_name || scholar.username}</div>
+                <div class="scholar-details" style="background:#fff7ed; padding:10px; border-radius:8px;">
+                    ${racDetails(scholar)}
+                    <div class="detail-item"><strong>Status:</strong> Revision Requested</div>
+                    <div class="detail-item"><strong>Course 1:</strong> ${scholar.course_1 ? `${scholar.course_1} - ${courseMap[scholar.course_1] || 'Unknown'}` : 'N/A'}</div>
+                    <div class="detail-item"><strong>Course 2:</strong> ${scholar.course_2 ? `${scholar.course_2} - ${courseMap[scholar.course_2] || 'Unknown'}` : 'N/A'}</div>
+                    <div class="detail-item"><strong>Course 3:</strong> ${scholar.course_3 ? `${scholar.course_3} - ${courseMap[scholar.course_3] || 'Unknown'}` : 'N/A'}</div>
+                    <div class="detail-item"><strong>Course 4:</strong> ${scholar.course_4 ? `${scholar.course_4} - ${courseMap[scholar.course_4] || 'Unknown'}` : 'N/A'}</div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-submit" style="background:#f59e0b" disabled>REVISION REQUESTED</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function racDetails(scholar) {
+        const assigned = scholar.rac_status === 'COMPLETED';
+        return `
+            <div class="detail-item"><strong>Department:</strong> ${scholar.department || 'N/A'}</div>
+            <div class="detail-item"><strong>RAC Status:</strong> ${assigned ? 'Assigned' : 'Not assigned'}</div>
+            <div class="detail-item"><strong>Internal RAC Member:</strong> ${scholar.internal_rac_member || 'N/A'}</div>
+            <div class="detail-item"><strong>External RAC Member:</strong> ${scholar.external_rac_member || 'N/A'}</div>
+            <div class="detail-item"><strong>Supervisor:</strong> ${scholar.rac_supervisor_name || 'N/A'}</div>
+            <div class="detail-item"><strong>Co-supervisor:</strong> ${scholar.co_supervisor_name || 'N/A'}</div>
+            <div class="detail-item"><strong>RAC Selected At:</strong> ${scholar.rac_selected_at || 'N/A'}</div>
+        `;
+    }
+
+    function courseDetails(scholar, number) {
+        const subject = scholar[`rac_course_subject_${number}`];
+        const code = scholar[`rac_course_code_${number}`];
+        return subject ? `${code || ''}${code ? ' - ' : ''}${subject}` : (scholar[`course_${number}`] || 'N/A');
+    }
+
+    async function finalApproval(username) {
+        try {
+            const res = await fetch(`${API_URL}/admin/final-approval`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username })
+            });
+            if (res.ok) {
+                alert('Final Approval Granted! System updated to Step 10.');
+                loadData();
+            }
+        } catch (err) { alert('Error during final approval'); }
+    }
+
+    window.onload = loadData;
+    
+    // Load fee receipts from localStorage and render list
+    function loadFeeReceipts() {
+        const container = document.getElementById('fee-validation-list');
+        const receipts = JSON.parse(localStorage.getItem('feeReceipts') || '{}');
+        const keys = Object.keys(receipts);
+        if (keys.length === 0) {
+            container.innerHTML = '<p class="no-scholars">✓ No fee receipts uploaded.</p>';
+            return;
+        }
+        container.innerHTML = keys.map(username => {
+            const r = receipts[username];
+            return `
+            <div class="scholar-card">
+                <div class="scholar-header">${username}</div>
+                <div style="margin-top:8px;"><strong>File:</strong> ${r.filename}</div>
+                <div style="margin-top:8px;"><strong>Uploaded:</strong> ${new Date(r.uploadedAt).toLocaleString()}</div>
+                <div style="margin-top:12px; display:flex; gap:8px;">
+                    <button class="btn" onclick="viewReceipt('${username}')">View</button>
+                    <button class="btn btn-submit" style="background:#16a34a" onclick="validateReceipt('${username}')">Validate</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function viewReceipt(username) {
+        const receipts = JSON.parse(localStorage.getItem('feeReceipts') || '{}');
+        const r = receipts[username];
+        if (!r) { alert('Receipt not found'); return; }
+        const w = window.open();
+        w.document.write(`<title>Fee Receipt - ${username}</title><iframe src="${r.dataUrl}" style="width:100%;height:100vh;border:none"></iframe>`);
+    }
+
+    function validateReceipt(username) {
+        const receipts = JSON.parse(localStorage.getItem('feeReceipts') || '{}');
+        if (!receipts[username]) { alert('Receipt not found'); return; }
+        receipts[username].validated = true;
+        localStorage.setItem('feeReceipts', JSON.stringify(receipts));
+        alert('Receipt validated for ' + username);
+        loadFeeReceipts();
+    }
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Director - RAC Review</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fb; color: #172033; }
+    header { padding: 28px 20px; text-align: center; background: #12355b; color: white; }
+    header img { width: 76px; }
+    main { max-width: 1250px; margin: 36px auto; padding: 0 20px; }
+    .panel { background: white; border-radius: 10px; padding: 24px; margin-bottom: 22px; box-shadow: 0 3px 16px rgba(18, 53, 91, .12); overflow-x: auto; }
+    .details { display: grid; gap: 12px; margin: 22px 0; }
+    .details div { padding: 14px; background: #eef4fa; border-left: 4px solid #e07a2d; }
+    table { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; min-width: 1050px; }
+    th, td { padding: 10px; border-bottom: 1px solid #dbe3ec; text-align: left; vertical-align: top; }
+    th { background: #12355b; color: white; }
+    button { padding: 10px 16px; border: 0; border-radius: 6px; background: #12355b; color: white; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .empty { color: #64748b; }
+    .status { color: #92400e; font-weight: 700; }
+    .message { min-height: 1.4em; }
+    .error { color: #b91c1c; }
+    .success { color: #047857; }
+    .confirmation { border-top: 1px solid #dbe3ec; padding-top: 18px; margin-top: 18px; }
+    .confirmation iframe { display: block; width: 100%; height: 680px; border: 1px solid #cbd5e1; margin: 12px 0; }
+    .verification-check { display: flex; align-items: flex-start; gap: 9px; margin: 14px 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo">
+    <h1>Research Director Dashboard</h1>
+    <p>Research Advisory Committee (RAC) Review</p>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>Research Director</h2>
+      <div class="details">
+        <div><strong>Username:</strong> <span id="username">-</span></div>
+      </div>
+      <button type="button" onclick="goBackToRespectiveDashboard()" style="background:#1e3a8a;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;">← Back to Research Director Dashboard</button>
+    </section>
+    <section class="panel">
+      <h2>RAC Reviews</h2>
+      <p>Verify each supervisor's submission before forwarding it to the Associate Dean for that department. Review the Dean's two selected members and verify them to send the confirmed assignment back to the supervisor.</p>
+      <p id="message" class="message" role="status"></p>
+      <div id="inboxStatus" class="empty">Loading RAC reviews...</div>
+      <table id="racTable" hidden>
+        <thead><tr><th>Stage</th><th>Department</th><th>Supervisor</th><th>Scholar</th><th>Registration Number</th><th>Research Area</th><th>Proposed Members</th><th>Associate Dean Selection</th><th>Action</th></tr></thead>
+        <tbody id="racRows"></tbody>
+      </table>
+    </section>
+    <section class="panel">
+      <h2>Signed RAC confirmations awaiting verification</h2>
+      <p>After reviewing the supervisor-signed PDF, tick the verification box and forward the verified PDF to the scholar.</p>
+      <p id="confirmationMessage" class="message" role="status"></p>
+      <div id="confirmationInboxStatus" class="empty">Loading confirmations...</div>
+      <div id="confirmationTasks"></div>
+    </section>
+  </main>
+  <script>
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const username = user.username || localStorage.getItem('username') || '';
+    if (localStorage.getItem('role') !== 'research_director' || !username) window.location.href = '../index.html';
+    document.getElementById('username').textContent = username || '-';
+
+    function escapeHtml(value) {
+      return String(value || '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    async function loadRacReviews() {
+      const status = document.getElementById('inboxStatus');
+      status.textContent = 'Loading RAC reviews...';
+      status.hidden = false;
+      document.getElementById('racTable').hidden = true;
+      const response = await fetch(`/api/rac/director/inbox/${encodeURIComponent(username)}`);
+      const submissions = await response.json();
+      if (!response.ok) throw new Error(submissions.error || 'Could not load RAC reviews');
+      if (!submissions.length) {
+        status.textContent = 'No RAC submissions are waiting for Director review.';
+        return;
+      }
+      status.hidden = true;
+      document.getElementById('racTable').hidden = false;
+      document.getElementById('racRows').innerHTML = submissions.map(item => {
+        const initialReview = item.status === 'PENDING_DIRECTOR';
+        const waitingForAssociateDean = item.status === 'PENDING_ASSOCIATE_DEAN';
+        const finalReview = item.status === 'PENDING_DIRECTOR_FINAL';
+        const stage = initialReview
+          ? 'Initial submission'
+          : waitingForAssociateDean
+            ? 'Associate Dean selection'
+            : 'Final member verification';
+        const choices = initialReview
+          ? 'Waiting for Associate Dean confirmation'
+          : waitingForAssociateDean
+            ? `Waiting for Associate Dean confirmation${item.associate_dean_username ? `<br><small>${escapeHtml(item.associate_dean_username)}</small>` : ''}`
+            : finalReview && item.selected_parent_rac && item.selected_other_rac
+              ? `<strong>Parent:</strong> ${escapeHtml(item.selected_parent_rac)}<br><strong>Other:</strong> ${escapeHtml(item.selected_other_rac)}`
+              : 'Waiting for Associate Dean confirmation';
+        const proposed = `<strong>Parent:</strong> ${[item.parent_rac1, item.parent_rac2, item.parent_rac3].map(escapeHtml).join('<br>')}<br><strong>Other:</strong> ${[item.other_rac1, item.other_rac2, item.other_rac3].map(escapeHtml).join('<br>')}`;
+        const action = initialReview
+          ? `<button type="button" data-id="${item.id}" data-decision="APPROVE_TO_DEAN">Verify and send to Associate Dean</button><br><span class="status">Director approval required</span>`
+          : waitingForAssociateDean
+            ? '<span class="status">Awaiting Associate Dean confirmation</span>'
+            : `<button type="button" data-id="${item.id}" data-decision="VERIFY_AND_SEND">Verify and send to Supervisor</button><br><span class="status">Final verification required</span>`;
+        const selectionOwner = finalReview ? `<br><small>Selected by ${escapeHtml(item.selected_by || 'Associate Dean')}</small>` : '';
+        return `<tr><td>${stage}</td><td>${escapeHtml(item.supervisor_department)}</td><td>${escapeHtml(item.supervisor_name)}<br><small>${escapeHtml(item.supervisor_username)}</small></td><td>${escapeHtml(item.scholar_name)}</td><td>${escapeHtml(item.registration_number || '-')}</td><td>${escapeHtml(item.broad_area)}</td><td>${proposed}</td><td>${choices}${selectionOwner}</td><td>${action}</td></tr>`;
+      }).join('');
+      document.querySelectorAll('#racRows button').forEach(button => {
+        button.addEventListener('click', () => reviewSubmission(button));
+      });
+    }
+
+    async function reviewSubmission(button) {
+      const message = document.getElementById('message');
+      button.disabled = true;
+      message.className = 'message';
+      message.textContent = 'Saving Director review...';
+      try {
+        const response = await fetch('/api/rac/director/review', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            director_username: username,
+            submission_id: Number(button.dataset.id),
+            decision: button.dataset.decision
+          })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not save Director review');
+        message.className = 'message success';
+        message.textContent = result.message;
+        await loadRacReviews();
+      } catch (error) {
+        message.className = 'message error';
+        message.textContent = error.message;
+        button.disabled = false;
+      }
+    }
+
+    async function loadCourseworkConfirmations() {
+      const inboxStatus = document.getElementById('confirmationInboxStatus');
+      const tasksElement = document.getElementById('confirmationTasks');
+      inboxStatus.textContent = 'Loading confirmations...';
+      inboxStatus.hidden = false;
+      tasksElement.innerHTML = '';
+      const response = await fetch(
+        `/api/rac/director/coursework-confirmations/${encodeURIComponent(username)}`
+      );
+      const confirmations = await response.json();
+      if (!response.ok) throw new Error(confirmations.error || 'Could not load signed RAC confirmations');
+      if (!confirmations.length) {
+        inboxStatus.textContent = 'No signed RAC confirmations are awaiting Director verification.';
+        return;
+      }
+      inboxStatus.hidden = true;
+      tasksElement.innerHTML = confirmations.map(item => `
+        <article class="confirmation">
+          <h3>${escapeHtml(item.scholar_name)} — ${escapeHtml(item.registration_number || 'Registration number not provided')}</h3>
+          <p>Department: ${escapeHtml(item.supervisor_department)} · Supervisor: ${escapeHtml(item.supervisor_name)}</p>
+          <iframe title="Signed RAC confirmation for ${escapeHtml(item.scholar_name)}"
+            src="/api/rac/director/coursework-confirmations/${encodeURIComponent(username)}/${encodeURIComponent(item.id)}/pdf"></iframe>
+          <form class="director-verification" data-submission-id="${escapeHtml(item.id)}">
+            <label class="verification-check">
+              <input name="verified" type="checkbox" required>
+              <span>I reviewed this signed RAC confirmation and verify it for release to the scholar.</span>
+            </label>
+            <button type="submit" disabled>Add verification tick and forward to scholar</button>
+          </form>
+        </article>
+      `).join('');
+      tasksElement.querySelectorAll('form.director-verification').forEach(form => {
+        const checkbox = form.elements.verified;
+        const button = form.querySelector('button');
+        checkbox.addEventListener('change', () => { button.disabled = !checkbox.checked; });
+        form.addEventListener('submit', event => verifyCourseworkConfirmation(event, form));
+      });
+    }
+
+    async function verifyCourseworkConfirmation(event, form) {
+      event.preventDefault();
+      const checkbox = form.elements.verified;
+      if (!checkbox.checked) return;
+      const button = form.querySelector('button');
+      button.disabled = true;
+      button.textContent = 'Verifying PDF...';
+      const message = document.getElementById('confirmationMessage');
+      message.className = 'message';
+      message.textContent = 'Adding Director verification tick...';
+      try {
+        const response = await fetch(
+          `/api/rac/director/coursework-confirmations/${encodeURIComponent(username)}/${encodeURIComponent(form.dataset.submissionId)}/verify`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ verified: true })
+          }
+        );
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not verify RAC confirmation');
+        message.className = 'message success';
+        message.textContent = result.message;
+        await loadCourseworkConfirmations();
+      } catch (error) {
+        message.className = 'message error';
+        message.textContent = error.message;
+        button.disabled = false;
+        button.textContent = 'Add verification tick and forward to scholar';
+      }
+    }
+
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+
+    function logout() {
+      goBackToRespectiveDashboard();
+    }
+
+    loadRacReviews().catch(error => {
+      document.getElementById('inboxStatus').textContent = error.message;
+    });
+    loadCourseworkConfirmations().catch(error => {
+      document.getElementById('confirmationInboxStatus').textContent = error.message;
+    });
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

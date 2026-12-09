@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Coursework Results - PTU PhD Portal</title>
+  <script>window.location.replace('coursework_approval_dashboard.html');</script>
+  <style>
+    body{margin:0;font-family:"Segoe UI",sans-serif;background:#f4f7fb;color:#172033}
+    header{padding:22px;text-align:center;background:#004aad;color:#fff}
+    header img{width:68px}
+    main{max-width:1150px;margin:28px auto;padding:0 18px}
+    .panel{background:#fff;border-radius:10px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #102a4318;overflow-x:auto}
+    h2{color:#004aad}
+    table{width:100%;border-collapse:collapse;margin:12px 0}
+    th,td{padding:9px;border-bottom:1px solid #dbe3ec;text-align:left;vertical-align:top}
+    th{background:#eff6ff}
+    textarea{width:100%;min-height:65px;padding:9px;box-sizing:border-box}
+    button,.back{display:inline-block;border:0;border-radius:6px;padding:10px 16px;background:#004aad;color:white;text-decoration:none;cursor:pointer;margin:4px}
+    button.approve{background:#047857}
+    button.revision{background:#b45309}
+    button:disabled{opacity:.6;cursor:wait}
+    .error{color:#b91c1c}.success{color:#047857}.status{font-weight:700}
+    @media(max-width:700px){main{padding:0 10px}.panel{padding:14px}}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo">
+    <h1>Coursework Results Verification</h1>
+    <p id="supervisorIdentity">Loading supervisor...</p>
+  </header>
+  <main>
+    <a class="back" href="supervisor_dashboard.html">Back to Dashboard</a>
+    <p id="pageStatus" role="status">Loading coursework submissions...</p>
+    <div id="submissions"></div>
+  </main>
+  <script>
+    const API_URL = '/api';
+    const username = localStorage.getItem('username') || '';
+    if (!username || localStorage.getItem('role') !== 'supervisor') window.location.href = '../index.html';
+    document.getElementById('supervisorIdentity').textContent = username;
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    async function loadSubmissions() {
+      const response = await fetch(`${API_URL}/supervisor/coursework/${encodeURIComponent(username)}`);
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not load coursework submissions.');
+      const submissions = result || [];
+      const target = document.getElementById('submissions');
+      if (!submissions.length) {
+        target.innerHTML = '';
+        document.getElementById('pageStatus').textContent = 'No coursework results have been submitted for verification.';
+        return;
+      }
+      document.getElementById('pageStatus').textContent = '';
+      target.innerHTML = submissions.map(item => `
+        <section class="panel" data-submission="${item.id}">
+          <h2>${escapeHtml(item.scholar_name)} <small>(${escapeHtml(item.registration_number || '')})</small></h2>
+          <p><strong>Department:</strong> ${escapeHtml(item.department)} &nbsp; <strong>Exam date:</strong> ${escapeHtml(item.exam_date)} &nbsp; <strong>Status:</strong> ${escapeHtml(item.status)}</p>
+          ${item.supervisor_notes ? `<p><strong>Supervisor notes:</strong> ${escapeHtml(item.supervisor_notes)}</p>` : ''}
+          <table>
+            <thead><tr><th>Course</th><th>Credits</th><th>Marks / 100</th><th>Grade</th><th>Year</th><th>Attachment</th></tr></thead>
+            <tbody>${item.courses.map(course => `
+              <tr>
+                <td>${escapeHtml(course.department)} - ${escapeHtml(course.code)}<br>${escapeHtml(course.name)}</td>
+                <td>${escapeHtml(course.credits)}</td><td>${escapeHtml(course.marks)}</td><td>${escapeHtml(course.grade)}</td><td>${escapeHtml(course.year)}</td>
+                <td><a href="/uploads/${encodeURIComponent(course.file)}" target="_blank" rel="noopener">Open result file</a></td>
+              </tr>`).join('')}</tbody>
+          </table>
+          ${item.status === 'PENDING_SUPERVISOR_REVIEW' ? `
+            <label for="notes-${item.id}">Review notes (required for revision request)</label>
+            <textarea id="notes-${item.id}" placeholder="Enter notes for the scholar if revision is needed"></textarea>
+            <button class="approve" data-decision="APPROVED" data-id="${item.id}">Approve coursework</button>
+            <button class="revision" data-decision="REVISION_REQUESTED" data-id="${item.id}">Request revision</button>
+            <span class="status" id="review-${item.id}" role="status"></span>
+          ` : `<p class="status ${item.status === 'APPROVED' ? 'success' : ''}">${item.status === 'APPROVED' ? 'Verified' : 'Revision requested'}</p>`}
+        </section>
+      `).join('');
+      document.querySelectorAll('button[data-decision]').forEach(button => {
+        button.addEventListener('click', () => reviewSubmission(button));
+      });
+    }
+
+    async function reviewSubmission(button) {
+      const submissionId = button.dataset.id;
+      const decision = button.dataset.decision;
+      const notes = document.getElementById(`notes-${submissionId}`).value.trim();
+      const status = document.getElementById(`review-${submissionId}`);
+      if (decision === 'REVISION_REQUESTED' && !notes) {
+        status.className = 'status error';
+        status.textContent = 'Enter a reason for requesting revision.';
+        return;
+      }
+      document.querySelectorAll(`button[data-id="${submissionId}"]`).forEach(item => item.disabled = true);
+      status.className = 'status';
+      status.textContent = 'Saving review...';
+      try {
+        const response = await fetch(`${API_URL}/supervisor/coursework/${submissionId}/review`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ supervisor_username: username, decision, notes })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not save review.');
+        await loadSubmissions();
+      } catch (error) {
+        status.className = 'status error';
+        status.textContent = error.message;
+        document.querySelectorAll(`button[data-id="${submissionId}"]`).forEach(item => item.disabled = false);
+      }
+    }
+
+    loadSubmissions().catch(error => {
+      const status = document.getElementById('pageStatus');
+      status.className = 'error';
+      status.textContent = error.message;
+    });
+  </script>
+</body>
+</html>

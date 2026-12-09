@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Initial Document Upload - PTU PhD Portal</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; padding: 40px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h2 { color: #004aad; text-align: center; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 8px; color: #334e68; }
+        input[type="text"] { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; background: #f8fafc; }
+        .btn { background: #004aad; color: white; padding: 14px 20px; border: none; border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; font-weight: 700; transition: background 0.3s; }
+        .btn:hover { background: #003a8c; }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .status-msg { margin-top: 20px; text-align: center; font-weight: 600; }
+        .success { color: #047857; }
+        .error { color: #b91c1c; }
+        .notice { margin: 12px 0 22px; padding: 14px; border-left: 4px solid #e07a2d; background: #fff7ed; color: #7c2d12; }
+        .course-table { width: 100%; border-collapse: collapse; }
+        .course-table th, .course-table td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        .course-code { width: 130px; }
+        @media (max-width: 600px) { body { padding: 16px; } .container { padding: 20px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>STEP 1: DOCUMENT UPLOAD</h2>
+        <div class="notice">Scholar information and the finalized RAC members appear after Research Director verification. The meeting PDF and course details appear after your supervisor submits the RAC confirmation and the Research Director verifies the signed PDF. These details are read-only.</div>
+        <form id="uploadForm">
+            <div class="form-group">
+                <label for="scholarName">Scholar Name</label>
+                <input type="text" id="scholarName" readonly>
+            </div>
+            <div class="form-group">
+                <label for="regNo">Registration Number</label>
+                <input type="text" id="regNo" readonly>
+            </div>
+            <div class="form-group">
+                <label for="dept">Department</label>
+                <input type="text" id="dept" readonly>
+            </div>
+            <div class="form-group">
+                <label for="programme">Programme</label>
+                <input type="text" id="programme" readonly>
+            </div>
+            <div class="form-group">
+                <label>First RAC Meeting MOM (Minutes of Meeting)</label>
+                <p id="racMomStatus">Loading finalized RAC details...</p>
+                <a id="racMomLink" hidden target="_blank" rel="noopener">Open supervisor-uploaded RAC meeting PDF</a>
+            </div>
+            <div class="form-group">
+                <label>Finalized RAC Members</label>
+                <table class="course-table">
+                    <tbody>
+                        <tr><th>Internal RAC Member</th><td id="internalRacMember">—</td></tr>
+                        <tr><th>External RAC Member</th><td id="externalRacMember">—</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="form-group">
+                <label>Confirmed Coursework</label>
+                <table class="course-table">
+                    <thead><tr><th>Course Code</th><th>Course Name</th><th>Credits</th></tr></thead>
+                    <tbody id="courseRows"></tbody>
+                </table>
+            </div>
+            <button type="submit" id="submitButton" class="btn" disabled>Submit for Scrutiny</button>
+        </form>
+        <div id="statusMsg" class="status-msg" role="status"></div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        const currentUsername = localStorage.getItem('username');
+        const currentRole = localStorage.getItem('role');
+        const form = document.getElementById('uploadForm');
+        const submitButton = document.getElementById('submitButton');
+        let confirmedDetails;
+
+        if (!currentUsername || currentRole !== 'scholar') window.location.href = '../index.html';
+
+        function escapeHtml(value) {
+            return String(value || '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[character]);
+        }
+
+        async function loadConfirmedRacDetails() {
+            const response = await fetch(`${API_URL}/scholar/initial-document-details/${encodeURIComponent(currentUsername)}`);
+            const details = await response.json();
+            if (!response.ok) throw new Error(details.error || 'Could not load your supervisor-confirmed RAC details.');
+            confirmedDetails = details;
+
+            document.getElementById('scholarName').value = details.full_name || '';
+            document.getElementById('regNo').value = details.registration_number || '';
+            document.getElementById('dept').value = details.department || '';
+            document.getElementById('programme').value = details.programme || '';
+            document.getElementById('internalRacMember').textContent = details.selected_parent_rac || '—';
+            document.getElementById('externalRacMember').textContent = details.selected_other_rac || '—';
+
+            document.getElementById('courseRows').innerHTML = [1, 2, 3, 4].map(index => `
+                <tr>
+                    <td class="course-code">${escapeHtml(details[`course_code_${index}`] || 'Pending supervisor confirmation')}</td>
+                    <td>${escapeHtml(details[`course_subject_${index}`] || 'Pending supervisor confirmation')}</td>
+                    <td>${escapeHtml(details[`course_credit_${index}`] ? `${details[`course_credit_${index}`]} credits` : 'Pending supervisor assignment')}</td>
+                </tr>
+            `).join('');
+
+            const momLink = document.getElementById('racMomLink');
+            const racReadyForUpload = Boolean(details.mom_file && details.confirmation_submitted_at &&
+                [1, 2, 3, 4].every(index => details[`course_code_${index}`] && details[`course_subject_${index}`]));
+            momLink.hidden = !details.mom_file;
+            if (details.mom_file) {
+                const momUrl = `/uploads/${encodeURIComponent(details.mom_file)}`;
+                momLink.href = momUrl;
+                momLink.textContent = 'Open supervisor-uploaded RAC meeting PDF';
+            }
+            document.getElementById('racMomStatus').textContent = details.mom_file
+                ? 'Loaded from the supervisor RAC confirmation.'
+                : 'Waiting for the supervisor to submit the RAC meeting PDF and course details.';
+            submitButton.disabled = !racReadyForUpload;
+        }
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (!confirmedDetails) return;
+
+            const status = document.getElementById('statusMsg');
+            submitButton.disabled = true;
+            status.className = 'status-msg';
+            status.textContent = 'Submitting confirmed RAC details...';
+            try {
+                const response = await fetch(`${API_URL}/scholar/upload-initial-docs`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUsername })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Document submission failed.');
+                status.className = 'status-msg success';
+                status.textContent = `${result.message}. Status: Pending Scrutiny.`;
+                setTimeout(() => window.location.href = 'scholar_dashboard.html', 1800);
+            } catch (error) {
+                status.className = 'status-msg error';
+                status.textContent = error.message;
+                submitButton.disabled = false;
+            }
+        });
+
+        loadConfirmedRacDetails().catch(error => {
+            document.getElementById('racMomStatus').textContent = error.message;
+            document.getElementById('racMomStatus').className = 'error';
+            submitButton.disabled = true;
+        });
+    </script>
+</body>
+</html>

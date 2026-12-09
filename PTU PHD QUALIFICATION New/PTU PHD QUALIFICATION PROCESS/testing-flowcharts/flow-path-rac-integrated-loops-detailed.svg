@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="2300" viewBox="0 0 1450 2300" role="img" aria-labelledby="title description">
+  <title id="title">Flow-path testing: RAC confirmation and scholar dashboard with integrated loops</title>
+  <desc id="description">Project-based flowchart showing loops over four RAC course entries, research-area validation, and dashboard course rendering. Thirteen decision nodes give cyclomatic complexity fourteen.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #172554; }
+      .title { font-size: 25px; font-weight: 700; }
+      .label { font-size: 16px; }
+      .small { font-size: 14px; font-weight: 700; }
+      .node { fill: #eff6ff; stroke: #2563eb; stroke-width: 2.5; }
+      .decision { fill: #fef3c7; stroke: #d97706; stroke-width: 2.5; }
+      .success { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+      .failure { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
+      .line { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+      .branch { fill: none; stroke: #475569; stroke-width: 2.2; marker-end: url(#arrow); }
+      .loop { fill: none; stroke: #7c3aed; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1450" height="2300" fill="#ffffff"/>
+  <text x="725" y="38" text-anchor="middle" class="title">Flow Path Testing: RAC Confirmation + Scholar Dashboard</text>
+
+  <ellipse cx="700" cy="82" rx="68" ry="26" class="node"/>
+  <text x="700" y="88" text-anchor="middle" class="label">Start</text>
+  <path d="M700 108 V128" class="line"/>
+
+  <rect x="510" y="128" width="380" height="56" rx="10" class="node"/>
+  <text x="700" y="152" text-anchor="middle" class="label">Supervisor submits four courses, credits,</text>
+  <text x="700" y="174" text-anchor="middle" class="label">and a meeting PDF</text>
+  <path d="M700 184 V205" class="line"/>
+
+  <rect x="570" y="205" width="260" height="46" rx="9" class="node"/>
+  <text x="700" y="234" text-anchor="middle" class="label">Set course index i = 1</text>
+  <path d="M700 251 V270" class="line"/>
+
+  <polygon points="700,270 875,310 700,350 525,310" class="decision"/>
+  <text x="700" y="306" text-anchor="middle" class="label">i ≤ 4?</text>
+  <text x="700" y="328" text-anchor="middle" class="small">D1 — required-field loop</text>
+  <path d="M700 350 V370" class="line"/>
+  <text x="712" y="365" class="small">Yes</text>
+  <path d="M875 310 H1370 V520 H875" class="branch"/>
+  <text x="896" y="297" class="small">No</text>
+
+  <polygon points="700,370 875,415 700,460 525,415" class="decision"/>
+  <text x="700" y="409" text-anchor="middle" class="label">Course i has code, subject,</text>
+  <text x="700" y="430" text-anchor="middle" class="label">and positive finite credits?</text>
+  <text x="700" y="450" text-anchor="middle" class="small">D2</text>
+  <path d="M525 415 H390" class="branch"/>
+  <text x="448" y="402" class="small">No</text>
+  <rect x="65" y="389" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="420" text-anchor="middle" class="label">Reject invalid coursework fields</text>
+  <path d="M875 415 H1000" class="branch"/>
+  <text x="918" y="402" class="small">Yes</text>
+  <rect x="1000" y="384" width="340" height="62" rx="9" class="node"/>
+  <text x="1170" y="410" text-anchor="middle" class="label">Accept course i;</text>
+  <text x="1170" y="432" text-anchor="middle" class="label">increment i = i + 1</text>
+  <path d="M1340 415 H1410 V250 H700" class="loop"/>
+  <text x="1200" y="294" class="small" fill="#7c3aed">Repeat required-field loop</text>
+
+  <polygon points="700,470 875,520 700,570 525,520" class="decision"/>
+  <text x="700" y="515" text-anchor="middle" class="label">Are all four course codes distinct?</text>
+  <text x="700" y="537" text-anchor="middle" class="small">D3</text>
+  <path d="M525 520 H390" class="branch"/>
+  <text x="448" y="507" class="small">No</text>
+  <rect x="65" y="494" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="525" text-anchor="middle" class="label">Reject duplicate course codes</text>
+  <path d="M700 570 V590" class="line"/>
+  <text x="712" y="585" class="small">Yes</text>
+
+  <polygon points="700,590 875,640 700,690 525,640" class="decision"/>
+  <text x="700" y="635" text-anchor="middle" class="label">Meeting document is a PDF?</text>
+  <text x="700" y="657" text-anchor="middle" class="small">D4</text>
+  <path d="M525 640 H390" class="branch"/>
+  <text x="448" y="627" class="small">No</text>
+  <rect x="65" y="614" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="645" text-anchor="middle" class="label">Reject missing or invalid PDF</text>
+  <path d="M700 690 V710" class="line"/>
+  <text x="712" y="705" class="small">Yes</text>
+
+  <polygon points="700,710 875,760 700,810 525,760" class="decision"/>
+  <text x="700" y="755" text-anchor="middle" class="label">Supervisor authorized?</text>
+  <text x="700" y="777" text-anchor="middle" class="small">D5</text>
+  <path d="M525 760 H390" class="branch"/>
+  <text x="448" y="747" class="small">No</text>
+  <rect x="65" y="734" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="765" text-anchor="middle" class="label">Reject unauthorized supervisor</text>
+  <path d="M700 810 V830" class="line"/>
+  <text x="712" y="825" class="small">Yes</text>
+
+  <polygon points="700,830 875,880 700,930 525,880" class="decision"/>
+  <text x="700" y="875" text-anchor="middle" class="label">Completed RAC submission found?</text>
+  <text x="700" y="897" text-anchor="middle" class="small">D6</text>
+  <path d="M525 880 H390" class="branch"/>
+  <text x="448" y="867" class="small">No</text>
+  <rect x="65" y="854" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="885" text-anchor="middle" class="label">Reject: completed RAC not found</text>
+  <path d="M700 930 V950" class="line"/>
+  <text x="712" y="945" class="small">Yes</text>
+
+  <polygon points="700,950 875,1000 700,1050 525,1000" class="decision"/>
+  <text x="700" y="995" text-anchor="middle" class="label">Confirmation already submitted?</text>
+  <text x="700" y="1017" text-anchor="middle" class="small">D7</text>
+  <path d="M525 1000 H390" class="branch"/>
+  <text x="448" y="987" class="small">Yes</text>
+  <rect x="65" y="974" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="1005" text-anchor="middle" class="label">Return already-confirmed conflict</text>
+  <path d="M700 1050 V1070" class="line"/>
+  <text x="712" y="1065" class="small">No</text>
+
+  <rect x="570" y="1070" width="260" height="46" rx="9" class="node"/>
+  <text x="700" y="1099" text-anchor="middle" class="label">Set research-area index j = 1</text>
+  <path d="M700 1116 V1135" class="line"/>
+
+  <polygon points="700,1135 875,1175 700,1215 525,1175" class="decision"/>
+  <text x="700" y="1171" text-anchor="middle" class="label">j ≤ 4?</text>
+  <text x="700" y="1193" text-anchor="middle" class="small">D8 — research-area loop</text>
+  <path d="M700 1215 V1235" class="line"/>
+  <text x="712" y="1230" class="small">Yes</text>
+  <path d="M875 1175 H1370 V1370 H875" class="branch"/>
+  <text x="896" y="1162" class="small">No</text>
+
+  <polygon points="700,1235 875,1280 700,1325 525,1280" class="decision"/>
+  <text x="700" y="1274" text-anchor="middle" class="label">Course j matches the</text>
+  <text x="700" y="1295" text-anchor="middle" class="label">selected research area?</text>
+  <text x="700" y="1315" text-anchor="middle" class="small">D9</text>
+  <path d="M525 1280 H390" class="branch"/>
+  <text x="448" y="1267" class="small">No</text>
+  <rect x="65" y="1254" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="1285" text-anchor="middle" class="label">Reject unrelated course</text>
+  <path d="M875 1280 H1000" class="branch"/>
+  <text x="918" y="1267" class="small">Yes</text>
+  <rect x="1000" y="1249" width="340" height="62" rx="9" class="node"/>
+  <text x="1170" y="1275" text-anchor="middle" class="label">Accept course j;</text>
+  <text x="1170" y="1297" text-anchor="middle" class="label">increment j = j + 1</text>
+  <path d="M1340 1280 H1410 V1120 H700" class="loop"/>
+  <text x="1195" y="1159" class="small" fill="#7c3aed">Repeat research-area loop</text>
+
+  <polygon points="700,1320 875,1370 700,1420 525,1370" class="decision"/>
+  <text x="700" y="1365" text-anchor="middle" class="label">Database save failed?</text>
+  <text x="700" y="1387" text-anchor="middle" class="small">D10</text>
+  <path d="M525 1370 H390" class="branch"/>
+  <text x="448" y="1357" class="small">Yes</text>
+  <rect x="65" y="1344" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="1375" text-anchor="middle" class="label">Report confirmation save error</text>
+  <path d="M700 1420 V1440" class="line"/>
+  <text x="712" y="1435" class="small">No</text>
+
+  <rect x="510" y="1440" width="380" height="54" rx="9" class="success"/>
+  <text x="700" y="1473" text-anchor="middle" class="label">Save RAC confirmation and meeting PDF</text>
+  <path d="M700 1494 V1514" class="line"/>
+
+  <rect x="510" y="1514" width="380" height="58" rx="9" class="node"/>
+  <text x="700" y="1538" text-anchor="middle" class="label">Scholar dashboard fetches</text>
+  <text x="700" y="1560" text-anchor="middle" class="small">GET /api/scholar/coursework/:username</text>
+  <path d="M700 1572 V1592" class="line"/>
+
+  <polygon points="700,1592 875,1642 700,1692 525,1642" class="decision"/>
+  <text x="700" y="1637" text-anchor="middle" class="label">Completed RAC assignment found?</text>
+  <text x="700" y="1659" text-anchor="middle" class="small">D11</text>
+  <path d="M525 1642 H390" class="branch"/>
+  <text x="448" y="1629" class="small">No</text>
+  <rect x="65" y="1616" width="325" height="52" rx="9" class="failure"/>
+  <text x="227" y="1647" text-anchor="middle" class="label">Return no confirmed assignment</text>
+  <path d="M700 1692 V1712" class="line"/>
+  <text x="712" y="1707" class="small">Yes</text>
+
+  <polygon points="700,1712 875,1762 700,1812 525,1762" class="decision"/>
+  <text x="700" y="1757" text-anchor="middle" class="label">Coursework submission exists?</text>
+  <text x="700" y="1779" text-anchor="middle" class="small">D12</text>
+  <path d="M875 1762 H1000" class="branch"/>
+  <text x="918" y="1749" class="small">Yes</text>
+  <rect x="1000" y="1732" width="340" height="60" rx="9" class="node"/>
+  <text x="1170" y="1757" text-anchor="middle" class="label">Fetch saved submission</text>
+  <text x="1170" y="1779" text-anchor="middle" class="label">and result items</text>
+  <path d="M1000 1762 H960 V1868 H830" class="branch"/>
+  <path d="M700 1812 V1835" class="branch"/>
+  <text x="712" y="1830" class="small">No: none yet</text>
+  <rect x="570" y="1835" width="260" height="46" rx="9" class="node"/>
+  <text x="700" y="1864" text-anchor="middle" class="label">Set display index k = 1</text>
+  <path d="M700 1881 V1900" class="line"/>
+
+  <polygon points="700,1900 875,1940 700,1980 525,1940" class="decision"/>
+  <text x="700" y="1936" text-anchor="middle" class="label">k ≤ 4?</text>
+  <text x="700" y="1958" text-anchor="middle" class="small">D13 — dashboard rendering loop</text>
+  <path d="M700 1980 V2000" class="line"/>
+  <text x="712" y="1995" class="small">Yes</text>
+  <rect x="510" y="2000" width="380" height="58" rx="9" class="success"/>
+  <text x="700" y="2024" text-anchor="middle" class="label">Render course k and any saved result;</text>
+  <text x="700" y="2046" text-anchor="middle" class="label">increment k = k + 1</text>
+  <path d="M890 2029 H1390 V1940 H875" class="loop"/>
+  <text x="1180" y="1924" class="small" fill="#7c3aed">Repeat dashboard loop</text>
+  <path d="M525 1940 H450 V2090 H510" class="branch"/>
+  <text x="467" y="1927" class="small">No</text>
+  <rect x="510" y="2070" width="380" height="56" rx="9" class="success"/>
+  <text x="700" y="2105" text-anchor="middle" class="label">Dashboard shows all four RAC courses</text>
+
+  <rect x="90" y="2142" width="1270" height="140" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="725" y="2173" text-anchor="middle" class="small">Cyclomatic complexity, including all three loop decisions</text>
+  <text x="725" y="2203" text-anchor="middle" class="label">D = 13 (D1–D13); M = D + 1 = 13 + 1 = 14 independent paths.</text>
+  <text x="725" y="2233" text-anchor="middle" class="label">With 10 terminal outcomes joined to a virtual exit: N = 35, E = 47, P = 1.</text>
+  <text x="725" y="2263" text-anchor="middle" class="label">M = E − N + 2P = 47 − 35 + 2(1) = 14.</text>
+</svg>

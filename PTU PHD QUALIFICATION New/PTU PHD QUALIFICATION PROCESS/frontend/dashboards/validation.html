@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Validation - PTU PhD QEC Scrutinizer</title>
+  <style>
+    body { margin:0; font-family:'Segoe UI',sans-serif; background:#f8faff; color:#1e293b; }
+    .header { background:#004aad; color:#fff; text-align:center; padding:24px 16px; position:relative; box-shadow:0 3px 12px rgba(0,0,0,0.15); }
+    .header h1 { margin:0; font-size:26px; letter-spacing:0.5px; }
+    .header p { margin:6px 0 0; font-size:14px; opacity:0.9; }
+    .ptu-logo { width:84px; display:block; margin:0 auto 10px; }
+    .logout-mini { position:absolute; top:14px; right:16px; background:#fff; color:#004aad; border:1px solid #fff; font-size:12px; font-weight:700; padding:8px 12px; border-radius:999px; cursor:pointer; transition:0.2s; }
+    .logout-mini:hover { background:#e2e8f0; }
+    .content { max-width:1180px; margin:24px auto; padding:0 16px 40px; }
+    .info-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:20px; }
+    .info-card { background:#fff; padding:16px; border-radius:12px; box-shadow:0 2px 10px rgba(15,23,42,0.06); }
+    .info-card strong { display:block; margin-bottom:10px; color:#0f172a; font-size:13px; }
+    .info-card span { color:#334155; font-size:15px; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+    .btn { border:none; border-radius:8px; padding:11px 18px; cursor:pointer; font-weight:700; transition:transform 0.2s ease, background 0.2s ease; }
+    .btn:hover { transform:translateY(-1px); }
+    .btn-primary { background:#004aad; color:#fff; }
+    .btn-secondary { background:#e2e8f0; color:#1f2937; }
+    .btn-secondary:hover { background:#cbd5e1; }
+    .tab-label { color:#64748b; font-size:14px; }
+    .no-results { background:#fff; border:1px solid #cbd5e1; border-radius:12px; padding:22px; text-align:center; color:#475569; font-size:15px; }
+    .upload-card { background:#fff; border-radius:14px; box-shadow:0 2px 18px rgba(15,23,42,0.08); margin-bottom:20px; padding:22px; }
+    .upload-header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:14px; }
+    .upload-title { color:#0f172a; font-size:18px; font-weight:700; }
+    .upload-meta { color:#475569; font-size:13px; line-height:1.6; }
+    .status-badge { display:inline-flex; align-items:center; justify-content:center; padding:8px 14px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:0.2px; }
+    .badge-pending { background:#fef3c7; color:#92400e; }
+    .badge-eligible { background:#dcfce7; color:#166534; }
+    .badge-noteligible { background:#fecdd3; color:#9f1239; }
+    .coursework-table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; }
+    .coursework-table th, .coursework-table td { padding:12px 10px; border:1px solid #e2e8f0; text-align:left; }
+    .coursework-table th { background:#eef2ff; color:#1e293b; font-weight:700; }
+    .validation-summary { background:#eff6ff; border-left:4px solid #3b82f6; padding:16px; border-radius:10px; margin:18px 0; color:#1e3a8a; font-size:14px; }
+    .validation-panel { background:#f8fafc; border:1px solid #cbd5e1; padding:18px; border-radius:12px; margin-top:14px; display:none; }
+    .validation-panel.active { display:block; }
+    .validation-panel label { display:block; font-size:14px; font-weight:700; margin-bottom:8px; color:#1e293b; }
+    .validation-panel select, .validation-panel textarea { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; margin-bottom:12px; color:#0f172a; outline:none; }
+    .validation-panel textarea { min-height:92px; resize:vertical; }
+    .panel-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; }
+    .helper-note { color:#475569; font-size:13px; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>QEC Validation Dashboard</h1>
+    <p>Review and validate scholar uploads once documents are submitted.</p>
+    <button class="logout-mini" onclick="window.location.href='./qec_scrutinizer-dashboard.html'" style="right:16px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to Scrutinizer Dashboard</button>
+  </div>
+  <div class="content">
+    <div class="info-grid">
+      <div class="info-card">
+        <strong>Scrutinizer Name</strong>
+        <span id="scrutNameDisplay">-</span>
+      </div>
+      <div class="info-card">
+        <strong>Department</strong>
+        <span id="scrutDeptDisplay">-</span>
+      </div>
+      <div class="info-card">
+        <strong>Current Status</strong>
+        <span id="currentStatus">Ready to load uploads</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="loadDeptBtn">Load Department Uploads</button>
+      <button class="btn btn-secondary" id="loadConsolidatedBtn">Load Consolidated Sheet</button>
+      <button class="btn btn-secondary" id="refreshBtn" onclick="refreshList()">Refresh</button>
+    </div>
+    <div id="validationResults"></div>
+    <div id="consolidatedResults"></div>
+  </div>
+  <script src="../js/validation.js"></script>
+</body>
+</html>

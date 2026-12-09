@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Upload Documents - PTU PhD Portal</title>
+  <script>window.location.replace('scholar_details.html');</script>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    body{font-family:Segoe UI, sans-serif;background:#f6f9ff;padding:30px}
+    .container{max-width:1100px;margin:0 auto;background:#fff;padding:24px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+    h2{color:#004aad}
+    .row{display:flex;gap:12px;margin-bottom:12px}
+    label{width:140px;font-weight:600}
+    select,input{flex:1;padding:8px;border:1px solid #d1d5db;border-radius:6px}
+    /* column widths for coursework grid - tuned to fit container */
+    .col-dept{flex:0 0 80px; width:80px}
+    .col-subject{flex:0 0 220px; width:220px}
+    .col-score{flex:0 0 50px; width:50px; text-align:center; padding:6px; box-sizing:border-box}
+    .col-average{flex:0 0 70px; width:70px; text-align:center}
+    .col-grade{flex:0 0 60px; width:60px; text-align:center}
+    .col-year{flex:0 0 100px; width:100px; text-align:center}
+    .col-mark{flex:0 0 150px; width:150px}
+    .col-mark input[type="file"]{width:100%;box-sizing:border-box;padding:6px}
+    /* ensure inputs don't overflow their columns */
+    .row select, .row input { max-width:100%; box-sizing:border-box }
+    .subjects{border-top:1px solid #eef2ff;padding-top:12px;margin-top:12px}
+    .grade-badge{display:inline-block;padding:6px 10px;border-radius:6px;color:white;margin-left:8px}
+    .eligible{background:#16a34a}
+    .not-eligible{background:#dc2626}
+    .small{font-size:13px;color:#334155}
+    .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+    .btn{background:#004aad;color:#fff;padding:10px 14px;border-radius:8px;border:none;cursor:pointer}
+    .btn.secondary{background:#6b7280}
+    .scroll-note{width:100%;overflow:hidden;height:38px;margin:14px 0;background:#fff7ed;border-radius:8px;border:1px solid #f59e0b;display:flex;align-items:center}
+    .scroll-text{display:inline-block;white-space:nowrap;color:#92400e;font-weight:700;animation:scroll-left 12s linear infinite;font-size:14px;padding-left:100%}
+    @keyframes scroll-left{0%{transform:translateX(0%)}100%{transform:translateX(-100%)}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:12px">
+      <img src="../images/PTU_logo.jpeg" alt="PTU Logo" style="height:64px;width:64px;object-fit:contain" onerror="this.style.display='none'" />
+      <div style="text-align:left">
+        <div style="font-weight:800;color:#004aad;font-size:20px;letter-spacing:1px">PUDUCHERRY TECHNOLOGICAL UNIVERSITY</div>
+        <div style="margin-top:6px;font-size:16px;color:#0b1220">Upload Documents / Enter CourseWork Grades</div>
+      </div>
+    </div>
+    <p class="small">Select your department and enter three courseworks with scores. One coursework must be from another department. File uploads are optional in this version; the form records the coursework submission immediately.</p>
+
+    
+
+    <div class="row">
+      <label for="username">Scholar Username</label>
+      <input id="username" readonly placeholder="PHD20260001" />
+    </div>
+
+    <div class="row">
+      <label></label>
+      <div class="small">Your username is loaded from the signed-in scholar session. If you have not registered your courseworks yet, please complete the registration first.</div>
+    </div>
+
+    <div class="row">
+      <label for="scholarName">Name</label>
+      <input id="scholarName" placeholder="Full name" />
+    </div>
+
+    <div class="row">
+      <label for="regNo">Registration No.</label>
+      <input id="regNo" placeholder="REG-XXXXX" />
+    </div>
+
+    <div class="row">
+      <label for="programme">Programme</label>
+      <input id="programme" placeholder="Loaded from RAC confirmation" readonly />
+    </div>
+
+    <div class="row">
+      <label for="dateExam">Date of Examination</label>
+      <input id="dateExam" type="date" />
+    </div>
+
+    <div class="row">
+      <label for="feesStatus">Fees Payment Status</label>
+      <select id="feesStatus">
+        <option value="">Select Status</option>
+        <option value="paid">Paid</option>
+        <option value="not_paid">Not Paid</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label for="dept">Your Department</label>
+      <select id="dept"></select>
+    </div>
+
+    <div class="row">
+      <label for="importCourseworksFile">Confirmed Courseworks File</label>
+      <input id="importCourseworksFile" type="file" accept="application/pdf" />
+    </div>
+
+    <div class="row">
+      <label></label>
+      <div id="registrationNotice" class="small" style="color:#b91c1c">Only subjects registered in the Courseworks confirmed in DC Meeting section may be uploaded. Use the PDF file downloaded from the registration page.</div>
+    </div>
+
+    <div id="confirmedCourseworksSummary" class="small" style="margin:16px 0; color:#0f172a">
+      <strong>Your Finalized Courseworks (Step 9):</strong>
+    </div>
+
+    <div class="subjects">
+      <div class="header-row" style="display:flex;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #eef2ff;margin-bottom:8px;font-weight:700;color:#0f172a;box-sizing:border-box">
+        <div style="flex:0 0 250px;width:250px;box-sizing:border-box">Subject Name</div>
+        <div class="col-mark" style="box-sizing:border-box;text-align:center;">Marks (0-100)</div>
+        <div class="col-grade" style="box-sizing:border-box;text-align:center;">Grade</div>
+        <div class="col-year" style="box-sizing:border-box;text-align:center;">Year</div>
+        <div class="col-mark" style="box-sizing:border-box;text-align:center;">Upload Marks Card</div>
+      </div>
+
+      <div class="row" style="align-items:center">
+        <div id="cw1_name" style="flex:0 0 250px; font-weight:600;">Loading Course 1...</div>
+        <input type="number" class="cw-marks col-mark" data-idx="1" min="0" max="100" />
+        <div class="col-grade">
+          <select class="cw-grade-dropdown" data-idx="1">
+            <option value="">Grade</option>
+            <option value="S">S</option><option value="A">A</option><option value="B">B</option>
+            <option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option>
+          </select>
+        </div>
+        <div class="col-year">
+          <input type="number" class="cw-year" data-idx="1" placeholder="YYYY" min="2000" max="2030" />
+        </div>
+        <div class="col-mark">
+          <input type="file" class="cw-mark-upload" data-idx="1" accept=".pdf,.jpg,.png" />
+        </div>
+      </div>
+
+      <div class="row" style="align-items:center">
+        <div id="cw2_name" style="flex:0 0 250px; font-weight:600;">Loading Course 2...</div>
+        <input type="number" class="cw-marks col-mark" data-idx="2" min="0" max="100" />
+        <div class="col-grade">
+          <select class="cw-grade-dropdown" data-idx="2">
+            <option value="">Grade</option>
+            <option value="S">S</option><option value="A">A</option><option value="B">B</option>
+            <option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option>
+          </select>
+        </div>
+        <div class="col-year">
+          <input type="number" class="cw-year" data-idx="2" placeholder="YYYY" min="2000" max="2030" />
+        </div>
+        <div class="col-mark">
+          <input type="file" class="cw-mark-upload" data-idx="2" accept=".pdf,.jpg,.png" />
+        </div>
+      </div>
+
+      <div class="row" style="align-items:center">
+        <div id="cw3_name" style="flex:0 0 250px; font-weight:600;">Loading Course 3...</div>
+        <input type="number" class="cw-marks col-mark" data-idx="3" min="0" max="100" />
+        <div class="col-grade">
+          <select class="cw-grade-dropdown" data-idx="3">
+            <option value="">Grade</option>
+            <option value="S">S</option><option value="A">A</option><option value="B">B</option>
+            <option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option>
+          </select>
+        </div>
+        <div class="col-year">
+          <input type="number" class="cw-year" data-idx="3" placeholder="YYYY" min="2000" max="2030" />
+        </div>
+        <div class="col-mark">
+          <input type="file" class="cw-mark-upload" data-idx="3" accept=".pdf,.jpg,.png" />
+        </div>
+      </div>
+
+      <div class="row" style="align-items:center">
+        <div id="cw4_name" style="flex:0 0 250px; font-weight:600;">Loading Course 4...</div>
+        <input type="number" class="cw-marks col-mark" data-idx="4" min="0" max="100" />
+        <div class="col-grade">
+          <select class="cw-grade-dropdown" data-idx="4">
+            <option value="">Grade</option>
+            <option value="S">S</option><option value="A">A</option><option value="B">B</option>
+            <option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option>
+          </select>
+        </div>
+        <div class="col-year">
+          <input type="number" class="cw-year" data-idx="4" placeholder="YYYY" min="2000" max="2030" />
+        </div>
+        <div class="col-mark">
+          <input type="file" class="cw-mark-upload" data-idx="4" accept=".pdf,.jpg,.png" />
+        </div>
+      </div>
+    </div>
+
+
+    <div class="row">
+      <label>Overall Eligibility</label>
+      <div id="eligibility" class="small">Not calculated</div>
+    </div>
+
+    <div class="scroll-note">
+      <div class="scroll-text">The Ph.D scholar is required to obtain a minimum score of 65 out of 100 in the qualifying examination to be eligible for confirmation of provisional registration.</div>
+    </div>
+
+    <div class="row" style="align-items:center; margin-top:24px;">
+      <div style="flex:0 0 140px;width:140px;"></div>
+      <div class="col-dept"></div>
+      <div class="col-subject"></div>
+      <div class="col-mark"></div>
+      <div class="col-grade"></div>
+      <div class="col-year"></div>
+      <div class="col-mark" style="display:flex;gap:8px;justify-content:flex-end;align-items:center;">
+        <button class="btn secondary" onclick="window.location.href='./scholar_dashboard.html'">Cancel</button>
+        <button class="btn" id="generateReportBtn" type="button">Generate Report</button>
+        <button class="btn" id="submitBtn">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/upload_documents.js"></script>
+</body>
+</html>

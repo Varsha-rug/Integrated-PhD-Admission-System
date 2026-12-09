@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="790" viewBox="0 0 1000 790" role="img" aria-labelledby="title description">
+  <title id="title">Boundary value analysis: marks entered for RAC-assigned courses</title>
+  <desc id="description">After the scholar page fetches the four confirmed RAC courses, each mark must be between zero and one hundred inclusive. The diagram shows boundary test values.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #172554; }
+      .title { font-size: 24px; font-weight: 700; }
+      .label { font-size: 18px; }
+      .small { font-size: 16px; font-weight: 700; }
+      .node { fill: #eff6ff; stroke: #2563eb; stroke-width: 2.5; }
+      .decision { fill: #fef3c7; stroke: #d97706; stroke-width: 2.5; }
+      .success { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+      .failure { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
+      .line { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1000" height="790" fill="#ffffff"/>
+  <text x="500" y="38" text-anchor="middle" class="title">Boundary Value Analysis: RAC Coursework Marks</text>
+
+  <ellipse cx="500" cy="88" rx="70" ry="27" class="node"/>
+  <text x="500" y="94" text-anchor="middle" class="label">Start</text>
+  <path d="M500 115 V145" class="line"/>
+
+  <rect x="335" y="145" width="330" height="66" rx="10" class="node"/>
+  <text x="500" y="172" text-anchor="middle" class="label">Scholar dashboard fetches the</text>
+  <text x="500" y="196" text-anchor="middle" class="label">four confirmed RAC courses</text>
+  <path d="M500 211 V242" class="line"/>
+
+  <rect x="335" y="242" width="330" height="62" rx="10" class="node"/>
+  <text x="500" y="280" text-anchor="middle" class="label">Scholar enters a mark for a course</text>
+  <path d="M500 304 V338" class="line"/>
+
+  <polygon points="500,338 665,410 500,482 335,410" class="decision"/>
+  <text x="500" y="401" text-anchor="middle" class="label">Is the mark less than 0</text>
+  <text x="500" y="426" text-anchor="middle" class="label">or greater than 100?</text>
+
+  <path d="M335 410 H190 V520" class="line"/>
+  <text x="250" y="396" class="small">Yes</text>
+  <rect x="55" y="520" width="270" height="62" rx="10" class="failure"/>
+  <text x="190" y="558" text-anchor="middle" class="label">Reject invalid mark</text>
+  <path d="M190 582 V610" class="line"/>
+  <ellipse cx="190" cy="636" rx="60" ry="23" class="node"/>
+  <text x="190" y="642" text-anchor="middle" class="label">End</text>
+
+  <path d="M665 410 H810 V520" class="line"/>
+  <text x="720" y="396" class="small">No</text>
+  <rect x="675" y="520" width="270" height="62" rx="10" class="success"/>
+  <text x="810" y="547" text-anchor="middle" class="label">Accept mark and calculate</text>
+  <text x="810" y="570" text-anchor="middle" class="label">grade for the course</text>
+  <path d="M810 582 V610" class="line"/>
+  <ellipse cx="810" cy="636" rx="60" ry="23" class="node"/>
+  <text x="810" y="642" text-anchor="middle" class="label">End</text>
+
+  <rect x="260" y="675" width="480" height="95" rx="10" class="node"/>
+  <text x="500" y="700" text-anchor="middle" class="small">Boundary test values for each course mark</text>
+  <text x="500" y="727" text-anchor="middle" class="label">-0.01 reject | 0 accept | 0.01 accept</text>
+  <text x="500" y="752" text-anchor="middle" class="label">99.99 accept | 100 accept | 100.01 reject</text>
+</svg>

@@ -1,0 +1,177 @@
+/* ===== PTU PhD Portal Multicolor Theme ===== */
+:root {
+  --primary-red: #b00020;
+  --accent-orange: #ff8a00;
+  --accent-yellow: #ffcc00;
+  --accent-blue: #0077b6;
+  --accent-purple: #8b5cf6;
+  --text-dark: #1e293b;
+  --background-light: #f9fbff;
+}
+
+/* General page layout */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--background-light);
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+
+/* ===== HEADER (keep same) ===== */
+.header {
+  background-color: var(--primary-red);
+  color: white;
+  padding: 25px 10px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+.ptu-logo {
+  width: 100px;
+  margin-bottom: 10px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: 1px;
+}
+
+.header p {
+  margin: 5px 0 0;
+  font-size: 16px;
+  color: #ffe6e6;
+}
+
+/* ===== CONTENT BACKGROUND (MULTICOLOUR) ===== */
+.content {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: calc(100vh - 180px);
+
+  /* Multicolor animated background */
+  background: linear-gradient(
+    120deg,
+    #ffcc00,
+    #ff8a00,
+    #ff0066,
+    #0077b6,
+    #8b5cf6
+  );
+  background-size: 400% 400%;
+  animation: bgFlow 12s ease infinite;
+}
+
+/* ===== MULTICOLOUR FORM BOX ===== */
+.login-container {
+  width: 400px;
+  padding: 35px;
+  border-radius: 18px;
+  text-align: left;
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.15);
+  color: white;
+  position: relative;
+  overflow: hidden;
+
+  /* animated gradient for form box */
+  background: linear-gradient(
+    135deg,
+    var(--accent-blue),
+    var(--accent-purple),
+    var(--accent-orange),
+    var(--accent-yellow),
+    var(--primary-red)
+  );
+  background-size: 400% 400%;
+  animation: colorFlow 8s ease infinite;
+}
+
+/* white layer inside the form box */
+.login-container::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.9);
+  z-index: 0;
+}
+
+/* put form content above the white layer */
+.login-container * {
+  position: relative;
+  z-index: 1;
+}
+
+/* headings and labels */
+.login-container h2 {
+  text-align: center;
+  color: var(--primary-red);
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-top: 10px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 15px;
+  outline: none;
+  transition: 0.3s;
+}
+
+input:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 5px var(--accent-blue);
+}
+
+button {
+  width: 100%;
+  margin-top: 20px;
+  background: linear-gradient(90deg, var(--accent-orange), var(--accent-yellow), var(--accent-blue));
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+  background-position: right center;
+}
+
+#msg {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ===== Animations ===== */
+@keyframes colorFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes bgFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}

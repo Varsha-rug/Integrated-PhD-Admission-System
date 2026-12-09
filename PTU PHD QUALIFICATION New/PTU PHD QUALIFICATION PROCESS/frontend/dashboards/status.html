@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Qualifying Exam Status - PTU PhD Portal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 30px 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #004aad 0%, #0066cc 100%);
+      color: white;
+      padding: 40px 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 40px 30px;
+    }
+
+    .status-card {
+      background: #f8f9fa;
+      border-left: 5px solid #004aad;
+      padding: 25px;
+      margin-bottom: 25px;
+      border-radius: 8px;
+    }
+
+    .status-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .status-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #004aad;
+      margin-bottom: 12px;
+    }
+
+    .status-details {
+      font-size: 14px;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    /* Timeline Styles */
+    .timeline-container {
+      position: relative;
+      padding: 20px 0;
+      margin: 30px 0;
+    }
+
+    .timeline {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin: 40px 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #ddd;
+      z-index: 0;
+    }
+
+    .timeline-step {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .timeline-dot {
+      width: 50px;
+      height: 50px;
+      background: white;
+      border: 3px solid #ddd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+      font-weight: 700;
+      color: #999;
+      font-size: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .timeline-step.active .timeline-dot {
+      background: #004aad;
+      border-color: #004aad;
+      color: white;
+      box-shadow: 0 4px 15px rgba(0, 74, 173, 0.3);
+    }
+
+    .timeline-step.completed .timeline-dot {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: white;
+    }
+
+    .timeline-label {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #666;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    .timeline-step.active .timeline-label {
+      color: #004aad;
+    }
+
+    .timeline-step.completed .timeline-label {
+      color: #16a34a;
+    }
+
+    /* Status Badge Styles */
+    .badge {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin: 10px 0;
+    }
+
+    .badge.pending {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fbbf24;
+    }
+
+    .badge.in-progress {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #60a5fa;
+    }
+
+    .badge.eligible {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #4ade80;
+    }
+
+    .badge.not-eligible {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #f87171;
+    }
+
+    .submission-details {
+      background: #f0f9ff;
+      border: 1px solid #bfdbfe;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+
+    .submission-details h3 {
+      color: #004aad;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .detail-row {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      padding: 8px 0;
+      border-bottom: 1px solid #e0e7ff;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .detail-value {
+      color: #333;
+      font-size: 14px;
+    }
+
+    .qec-notes {
+      background: #f5f3ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      border-left: 4px solid #9333ea;
+    }
+
+    .qec-notes p {
+      color: #555;
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: #004aad;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0066cc;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 74, 173, 0.3);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+    }
+
+    .spinner {
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #004aad;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 40px;
+      color: #999;
+    }
+
+    .no-data p {
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+
+    .info-box {
+      background: #e0f2fe;
+      border-left: 4px solid #0284c7;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #0c4a6e;
+      line-height: 1.6;
+    }
+
+    .header-nav {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .header-nav a {
+      color: white;
+      text-decoration: none;
+      font-size: 13px;
+      opacity: 0.9;
+      transition: opacity 0.3s ease;
+    }
+
+    .header-nav a:hover {
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .timeline {
+        flex-direction: column;
+      }
+
+      .timeline::before {
+        left: 25px;
+        width: 3px;
+        height: calc(100% + 100px);
+        top: 40px;
+      }
+
+      .timeline-step {
+        margin-bottom: 40px;
+        align-items: flex-start;
+        padding-left: 80px;
+      }
+
+      .timeline-dot {
+        position: absolute;
+        left: 0;
+        margin-bottom: 0;
+      }
+
+      .detail-row {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-label::after {
+        content: ':';
+      }
+
+      .detail-label {
+        margin-bottom: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Qualifying Exam Status</h1>
+      <p>Track your submission and validation progress</p>
+      <div class="header-nav">
+        <a href="./scholar_dashboard.html">← Back to Dashboard</a>
+      </div>
+    </div>
+
+    <div class="content">
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>Loading your status...</p>
+      </div>
+
+      <div id="main-content" style="display: none;">
+        <!-- Current Status Card -->
+        <div class="status-card">
+          <div class="status-label">Current Validation Status</div>
+          <div class="status-value" id="status-display">--</div>
+          <div id="status-badge-container" style="margin-bottom: 12px;"></div>
+          <div class="status-details" id="status-description">
+            Loading status...
+          </div>
+        </div>
+
+        <!-- Eligibility Status Card -->
+        <div class="status-card">
+          <div class="status-label">Eligibility Result</div>
+          <div class="status-value" id="eligibility-display">--</div>
+          <div id="eligibility-badge-container" style="margin-bottom: 12px;"></div>
+          <div class="status-details" id="eligibility-description">
+            Your eligibility status will be determined after QEC validation.
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <h3 style="color: #004aad; margin-top: 40px; margin-bottom: 20px;">Validation Timeline</h3>
+        <div class="timeline-container">
+          <div class="timeline">
+            <div class="timeline-step" id="step-1">
+              <div class="timeline-dot">1</div>
+              <div class="timeline-label">Submitted</div>
+            </div>
+            <div class="timeline-step" id="step-2">
+              <div class="timeline-dot">2</div>
+              <div class="timeline-label">In Progress</div>
+            </div>
+            <div class="timeline-step" id="step-3">
+              <div class="timeline-dot">3</div>
+              <div class="timeline-label">Validation Complete</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submission Details -->
+        <div class="submission-details">
+          <h3>📋 Submission Details</h3>
+          <div class="detail-row">
+            <div class="detail-label">Scholar Name</div>
+            <div class="detail-value" id="detail-name">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Registration Number</div>
+            <div class="detail-value" id="detail-regno">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Programme</div>
+            <div class="detail-value" id="detail-programme">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Department</div>
+            <div class="detail-value" id="detail-dept">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Exam Date</div>
+            <div class="detail-value" id="detail-examdate">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Fees Payment Status</div>
+            <div class="detail-value" id="detail-fees">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Submitted On</div>
+            <div class="detail-value" id="detail-submitted">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Validated By</div>
+            <div class="detail-value" id="detail-validated-by">--</div>
+          </div>
+          <div class="detail-row">
+            <div class="detail-label">Validated On</div>
+            <div class="detail-value" id="detail-validated-date">--</div>
+          </div>
+
+          <h3 style="color: #004aad; margin-top: 25px; margin-bottom: 15px;">📚 Courseworks</h3>
+          <div id="courseworks-eligibility-card" class="status-card" style="padding: 15px; margin-bottom: 20px; background: #eef2ff; border-color: #3b82f6; display: none;">
+            <div class="status-label">Coursework Eligibility</div>
+            <div class="status-value" id="courseworks-eligibility-display">--</div>
+            <div class="status-details" id="courseworks-eligibility-description">This section shows whether your coursework grades meet the minimum eligibility criteria.</div>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+            <thead>
+              <tr style="background: #e0e7ff;">
+                <th style="padding: 10px; text-align: left; border: 1px solid #bfdbfe;">CW</th>
+                <th style="padding: 10px; text-align: left; border: 1px solid #bfdbfe;">Department</th>
+                <th style="padding: 10px; text-align: left; border: 1px solid #bfdbfe;">Subject</th>
+                <th style="padding: 10px; text-align: center; border: 1px solid #bfdbfe;">Marks</th>
+                <th style="padding: 10px; text-align: center; border: 1px solid #bfdbfe;">Grade</th>
+                <th style="padding: 10px; text-align: center; border: 1px solid #bfdbfe;">Year</th>
+              </tr>
+            </thead>
+            <tbody id="courseworks-table">
+              <tr><td colspan="6" style="padding: 10px; text-align: center; color: #999;">Loading courseworks...</td></tr>
+            </tbody>
+          </table>
+
+          <div id="consolidated-result" style="display: none; margin-top: 24px;">
+            <h3 style="color: #004aad; margin-bottom: 12px;">📊 Consolidated QEC Scores</h3>
+            <table id="consolidated-table" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+              <tbody>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600; width: 40%;">Chairman Score</td>
+                  <td id="consolidated-chairman-score" style="padding: 10px; border: 1px solid #bfdbfe;">--</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600;">Internal Expert 1 Score</td>
+                  <td id="consolidated-internal-1-score" style="padding: 10px; border: 1px solid #bfdbfe;">--</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600;">Internal Expert 2 Score</td>
+                  <td id="consolidated-internal-2-score" style="padding: 10px; border: 1px solid #bfdbfe;">--</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600;">Supervisor Score</td>
+                  <td id="consolidated-supervisor-score" style="padding: 10px; border: 1px solid #bfdbfe;">--</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600;">Average Score</td>
+                  <td id="consolidated-average-score" style="padding: 10px; border: 1px solid #bfdbfe;">--</td>
+                </tr>
+                <tr>
+                  <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600;">Consolidated Eligibility</td>
+                  <td id="consolidated-eligibility-status" style="padding: 10px; border: 1px solid #bfdbfe;">--</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="qec-section" style="display: none;">
+            <div class="qec-notes">
+              <p><strong>QEC Evaluator's Notes:</strong></p>
+              <p id="qec-notes-text">No notes provided</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>ℹ️ Important Information:</strong><br>
+          The minimum score of 65 out of 100 is required in the qualifying examination to be eligible for confirmation of provisional registration. Your status will be updated after the QEC review process.
+        </div>
+
+        <div class="button-group">
+          <button class="btn btn-secondary" onclick="window.location.href='./scholar_dashboard.html'">← Go Back</button>
+          <button class="btn btn-primary" onclick="location.reload()">🔄 Refresh Status</button>
+        </div>
+      </div>
+
+      <div id="no-data-content" style="display: none;" class="no-data">
+        <p>📄 No submission found</p>
+        <p>You haven't submitted any documents yet. Please upload your documents to get started.</p>
+        <button class="btn btn-primary" onclick="window.location.href='./scholar_details.html'" style="margin-top: 20px;">Open Scholar Details</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const statusMappings = {
+      'Validation pending': {
+        displayName: 'Validation pending',
+        description: 'Your submission is in the queue waiting for QEC review',
+        badge: 'pending',
+        step: 1,
+        icon: '⏳'
+      },
+      'Validation On Process': {
+        displayName: 'Validation On Process',
+        description: 'The QEC is currently reviewing your submission',
+        badge: 'in-progress',
+        step: 2,
+        icon: '🔄'
+      },
+      'Validation Complete': {
+        displayName: 'Verification Done and Validation Complete',
+        description: 'Your submission has been reviewed by QEC and verification is complete.',
+        badge: 'complete',
+        step: 3,
+        icon: '✓'
+      }
+    };
+
+    const eligibilityMappings = {
+      'Eligible': {
+        description: 'Congratulations! You are eligible for provisional registration confirmation.',
+        badge: 'eligible',
+        icon: '✅'
+      },
+      'Not eligible': {
+        description: 'Your submission does not meet the required criteria. Please contact your department.',
+        badge: 'not-eligible',
+        icon: '❌'
+      }
+    };
+
+    async function loadStatus() {
+      try {
+        const username = localStorage.getItem('username');
+        if (!username) {
+          document.getElementById('loading').style.display = 'none';
+          document.getElementById('no-data-content').style.display = 'block';
+          return;
+        }
+
+        let response = await fetch(`/api/scholar/submission-status/${username}`);
+        if (response.ok) {
+          const data = await response.json();
+          displayStatus(data);
+          return;
+        }
+
+        // Fallback to legacy grades endpoint if no submission row exists
+        response = await fetch(`/api/scholar/grades/${username}`);
+        if (response.ok) {
+          const data = await response.json();
+          displayGradeStatus(data);
+          return;
+        }
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('no-data-content').style.display = 'block';
+      } catch (error) {
+        console.error('Error loading status:', error);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('main-content').style.display = 'none';
+        document.getElementById('no-data-content').style.display = 'block';
+      }
+    }
+
+    function displayStatus(data) {
+      // Hide loading, show main content
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('main-content').style.display = 'block';
+
+      const validationStatus = data.validation_status || 'Validation pending';
+      const eligibilityStatus = data.eligibility_status || 'Not eligible';
+
+      // Update validation status
+      const statusInfo = statusMappings[validationStatus] || { displayName: validationStatus, description: validationStatus, badge: 'pending', step: 1, icon: '⏳' };
+      document.getElementById('status-display').innerHTML = `${statusInfo.icon} ${statusInfo.displayName}`;
+      document.getElementById('status-description').textContent = statusInfo.description;
+
+      const badgeDiv = document.getElementById('status-badge-container');
+      badgeDiv.innerHTML = `<div class="badge ${statusInfo.badge}">${validationStatus}</div>`;
+
+      // Update timeline
+      for (let i = 1; i <= 3; i++) {
+        const step = document.getElementById(`step-${i}`);
+        step.classList.remove('active', 'completed');
+
+        if (validationStatus === 'Validation Complete') {
+          if (i <= statusInfo.step) {
+            step.classList.add('completed');
+          }
+        } else {
+          if (i < statusInfo.step) {
+            step.classList.add('completed');
+          } else if (i === statusInfo.step) {
+            step.classList.add('active');
+          }
+        }
+      }
+
+      // Update eligibility status
+      if (data.validation_status === 'Validation Complete') {
+        const eligInfo = eligibilityMappings[eligibilityStatus] || { description: 'Status pending', badge: 'pending', icon: '⏳' };
+        document.getElementById('eligibility-display').innerHTML = `${eligInfo.icon} ${eligibilityStatus}`;
+        document.getElementById('eligibility-description').textContent = eligInfo.description;
+
+        const eligBadgeDiv = document.getElementById('eligibility-badge-container');
+        eligBadgeDiv.innerHTML = `<div class="badge ${eligInfo.badge}">${eligibilityStatus}</div>`;
+      }
+
+      const courseworkGrades = [
+        data.coursework_1_grade,
+        data.coursework_2_grade,
+        data.coursework_3_grade,
+        data.coursework_4_grade
+      ];
+      const rank = { S:1, A:2, B:3, C:4, D:5, E:6, F:7 };
+      const courseworkEligible = courseworkGrades.every(g => (rank[String(g || '').toUpperCase()] || 99) <= 4);
+      document.getElementById('courseworks-eligibility-card').style.display = 'block';
+      document.getElementById('courseworks-eligibility-display').textContent = courseworkEligible ? 'Eligible' : 'Not eligible';
+      document.getElementById('courseworks-eligibility-description').textContent = courseworkEligible
+        ? 'Your coursework grades meet the minimum eligibility criteria.'
+        : 'One or more coursework grades are below the minimum eligibility threshold.';
+
+      // Fill submission details
+      document.getElementById('detail-name').textContent = data.scholar_name || '--';
+      document.getElementById('detail-regno').textContent = data.registration_no || '--';
+      document.getElementById('detail-programme').textContent = data.programme || '--';
+      document.getElementById('detail-dept').textContent = data.department || '--';
+      document.getElementById('detail-examdate').textContent = data.exam_date || '--';
+      document.getElementById('detail-fees').textContent = data.fees_status || '--';
+      document.getElementById('detail-submitted').textContent = formatDate(data.submitted_at);
+      document.getElementById('detail-validated-by').textContent = data.qec_validated_by || 'Pending';
+      document.getElementById('detail-validated-date').textContent = formatDate(data.validated_at);
+
+      // Fill courseworks table
+      const tbody = document.getElementById('courseworks-table');
+      tbody.innerHTML = '';
+      for (let i = 1; i <= 4; i++) {
+        const cw = {
+          dept: data[`coursework_${i}_dept`],
+          subject: data[`coursework_${i}_subject`],
+          marks: data[`coursework_${i}_marks`],
+          grade: data[`coursework_${i}_grade`],
+          year: data[`coursework_${i}_year`]
+        };
+        const row = `
+          <tr>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600;">CW${i}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe;">${cw.dept || '--'}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe;">${cw.subject || '--'}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; text-align: center;">${cw.marks || '--'}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; text-align: center;"><strong>${cw.grade || '--'}</strong></td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; text-align: center;">${cw.year || '--'}</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      }
+
+      const consolidatedSection = document.getElementById('consolidated-table');
+      const consolidatedResultSection = document.getElementById('consolidated-result');
+      const chairmanScore = data.chairman_marks;
+      const internal1Score = data.internal_expert_1_marks;
+      const internal2Score = data.internal_expert_2_marks;
+      const supervisorScore = data.supervisor_marks;
+      const consolidatedMarks = [chairmanScore, internal1Score, internal2Score, supervisorScore];
+      const numericScores = consolidatedMarks.filter(mark => typeof mark === 'number');
+      const hasConsolidated = numericScores.length > 0;
+      let consolidatedEligible = false;
+
+      if (hasConsolidated) {
+        consolidatedSection.style.display = 'block';
+        consolidatedResultSection.style.display = 'block';
+        document.getElementById('consolidated-chairman-score').textContent = chairmanScore !== null && chairmanScore !== undefined ? chairmanScore : 'Pending';
+        document.getElementById('consolidated-internal-1-score').textContent = internal1Score !== null && internal1Score !== undefined ? internal1Score : 'Pending';
+        document.getElementById('consolidated-internal-2-score').textContent = internal2Score !== null && internal2Score !== undefined ? internal2Score : 'Pending';
+        document.getElementById('consolidated-supervisor-score').textContent = supervisorScore !== null && supervisorScore !== undefined ? supervisorScore : 'Pending';
+
+        const avg = (numericScores.reduce((sum, value) => sum + value, 0) / numericScores.length).toFixed(2);
+        document.getElementById('consolidated-average-score').textContent = avg;
+        consolidatedEligible = parseFloat(avg) >= 65;
+        document.getElementById('consolidated-eligibility-status').textContent = consolidatedEligible ? 'Eligible' : 'Not eligible';
+      } else {
+        consolidatedSection.style.display = 'none';
+        consolidatedResultSection.style.display = 'none';
+      }
+
+      const finalEligibility = courseworkEligible && consolidatedEligible;
+      const finalEligibilityText = finalEligibility ? 'Eligible' : 'Not eligible';
+      const finalEligibilityDescription = !courseworkEligible
+        ? 'Coursework eligibility not satisfied.'
+        : !hasConsolidated
+          ? 'Consolidated scores are pending; overall eligibility requires both coursework and consolidated eligibility.'
+          : consolidatedEligible
+            ? 'Consolidated eligibility satisfied.'
+            : 'Consolidated eligibility not satisfied.';
+      document.getElementById('eligibility-display').innerHTML = `❗ ${finalEligibilityText}`;
+      document.getElementById('eligibility-description').textContent = finalEligibilityDescription;
+      document.getElementById('eligibility-badge-container').innerHTML = `<div class="badge ${finalEligibility ? 'badge-eligible' : 'badge-noteligible'}">${finalEligibilityText}</div>`;
+
+      if (data.validation_status === 'Validation Complete' && data.qec_notes) {
+        document.getElementById('qec-section').style.display = 'block';
+        document.getElementById('qec-notes-text').textContent = data.qec_notes;
+      } else {
+        document.getElementById('qec-section').style.display = 'none';
+      }
+    }
+
+    function displayGradeStatus(data) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('main-content').style.display = 'block';
+
+      const eligible = data.eligible || false;
+      const gradeEligibility = eligible ? 'Eligible' : 'Not eligible';
+
+      document.getElementById('status-display').innerHTML = `⏳ Grades submitted`;
+      document.getElementById('status-description').textContent = 'Coursework grades have been submitted and are awaiting QEC validation.';
+      document.getElementById('status-badge-container').innerHTML = `<div class="badge status-pending">Grades submitted</div>`;
+
+      const courseworkGrades = [
+        data.subject1_grade,
+        data.subject2_grade,
+        data.subject3_grade,
+        data.subject4_grade
+      ];
+      const rank = { S:1, A:2, B:3, C:4, D:5, E:6, F:7 };
+      const courseworkEligible = courseworkGrades.every(g => (rank[String(g || '').toUpperCase()] || 99) <= 4);
+      document.getElementById('courseworks-eligibility-card').style.display = 'block';
+      document.getElementById('courseworks-eligibility-display').textContent = courseworkEligible ? 'Eligible' : 'Not eligible';
+      document.getElementById('courseworks-eligibility-description').textContent = courseworkEligible
+        ? 'Your coursework grades meet the minimum eligibility criteria.'
+        : 'One or more coursework grades are below the minimum eligibility threshold.';
+
+      const finalEligibility = courseworkEligible && false;
+      const finalEligibilityText = finalEligibility ? 'Eligible' : 'Not eligible';
+      const finalEligibilityDescription = courseworkEligible
+        ? 'Consolidated scores are pending; overall eligibility requires both coursework and consolidated eligibility.'
+        : 'Coursework eligibility not satisfied.';
+      document.getElementById('eligibility-display').innerHTML = `❗ ${finalEligibilityText}`;
+      document.getElementById('eligibility-description').textContent = finalEligibilityDescription;
+      document.getElementById('eligibility-badge-container').innerHTML = `<div class="badge ${finalEligibility ? 'badge-eligible' : 'badge-noteligible'}">${finalEligibilityText}</div>`;
+
+      document.getElementById('detail-name').textContent = data.scholar_name || '--';
+      document.getElementById('detail-regno').textContent = data.regNo || '--';
+      document.getElementById('detail-programme').textContent = data.programme || '--';
+      document.getElementById('detail-dept').textContent = data.main_dept || '--';
+      document.getElementById('detail-examdate').textContent = data.exam_date || '--';
+      document.getElementById('detail-fees').textContent = data.fees_status || '--';
+      document.getElementById('detail-submitted').textContent = formatDate(data.created_at || data.submitted_at);
+      document.getElementById('detail-validated-by').textContent = 'Pending';
+      document.getElementById('detail-validated-date').textContent = '--';
+
+      const tbody = document.getElementById('courseworks-table');
+      tbody.innerHTML = '';
+      for (let i = 1; i <= 4; i++) {
+        const cw = {
+          dept: data[`subject${i}_dept`],
+          subject: data[`subject${i}_name`],
+          marks: data[`subject${i}_marks`],
+          grade: data[`subject${i}_grade`],
+          year: data[`subject${i}_year`] || '--'
+        };
+        const row = `
+          <tr>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; font-weight: 600;">CW${i}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe;">${cw.dept || '--'}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe;">${cw.subject || '--'}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; text-align: center;">${cw.marks || '--'}</td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; text-align: center;"><strong>${cw.grade || '--'}</strong></td>
+            <td style="padding: 10px; border: 1px solid #bfdbfe; text-align: center;">${cw.year}</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      }
+
+      document.getElementById('consolidated-table').style.display = 'none';
+      document.getElementById('consolidated-result').style.display = 'none';
+      document.getElementById('qec-section').style.display = 'none';
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return '--';
+      try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return dateString;
+      }
+    }
+
+    // Load status on page load
+    window.addEventListener('DOMContentLoaded', loadStatus);
+  </script>
+</body>
+</html>

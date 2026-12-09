@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>External Expert 2 Dashboard - PTU PhD Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background-color: #f8faff; color: #1e293b; }
+    .header {
+      background-color: #7c2d12;
+      color: white;
+      text-align: center;
+      padding: 25px 10px;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    .ptu-logo { width: 90px; display: block; margin: 0 auto 8px; }
+    .logout-mini {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background-color: white;
+      color: #7c2d12;
+      border: 1px solid #7c2d12;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      transition: 0.2s;
+    }
+    .logout-mini:hover { background-color: #7c2d12; color: white; transform: scale(1.05); }
+    .content { padding: 30px 20px; max-width: 1400px; margin: 0 auto; }
+    .header-title { font-size: 24px; color: #7c2d12; margin-bottom: 20px; font-weight: 600; }
+    .info-box {
+      background: #fed7aa;
+      border-left: 4px solid #7c2d12;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .scholars-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .scholars-table th {
+      background: #7c2d12;
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    .scholars-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .scholars-table tbody tr:hover {
+      background-color: #fffbeb;
+    }
+    .marks-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+    .marks-input:focus {
+      outline: none;
+      border-color: #7c2d12;
+      background-color: #fffbeb;
+    }
+    .comments-textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 2px solid #ddd;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 40px;
+      transition: border-color 0.3s;
+    }
+    .comments-textarea:focus {
+      outline: none;
+      border-color: #7c2d12;
+      background-color: #fffbeb;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .status-saved {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+    .status-pending {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    .loading { text-align: center; padding: 20px; color: #666; }
+    .error { color: #dc2626; background: #fee2e2; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    .success { color: #166534; background: #dcfce7; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    .no-scholars { text-align: center; padding: 40px; font-size: 16px; color: #666; }
+    .table-container { overflow-x: auto; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>External Expert 2 - Marks Evaluation Portal</p>
+    <button class="logout-mini" onclick="goBackToRespectiveDashboard()" style="right:12px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to PhD Portal</button>
+  </div>
+
+  <div class="content">
+    <div class="header-title">📋 Scholar Evaluation - Marks Entry</div>
+    
+    <div id="messageBox"></div>
+
+    <div class="info-box">
+      <strong>Instructions:</strong> Enter marks (0-100) for each scholar below. Your evaluation will be automatically saved. You can update marks at any time.
+    </div>
+
+    <div class="table-container">
+      <div id="scholarsContainer">
+        <div class="loading">Loading scholars...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/api";
+    const COMMITTEE_ROLE = "external_expert_2";
+    const COMMITTEE_NAME = "External Expert 2";
+
+    let currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+    currentUser.username = currentUser.username || localStorage.getItem("username") || "";
+    let scholarsData = [];
+
+    async function init() {
+      if (!currentUser.username) {
+        currentUser = {
+          username: localStorage.getItem("username") || COMMITTEE_ROLE,
+          full_name: COMMITTEE_NAME,
+          role: "committee"
+        };
+      }
+      loadScholars();
+    }
+
+    async function loadScholars() {
+      try {
+        const response = await fetch(
+          `${API_URL}/committee/scholars/${COMMITTEE_ROLE}?username=${encodeURIComponent(currentUser.username)}`
+        );
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Failed to load scholars");
+
+        scholarsData = result;
+
+        if (!scholarsData || scholarsData.length === 0) {
+          document.getElementById("scholarsContainer").innerHTML = 
+            '<div class="no-scholars">No scholars found for evaluation.</div>';
+          return;
+        }
+
+        renderTable();
+      } catch (error) {
+        showMessage("Error loading scholars: " + error.message, "error");
+        console.error(error);
+      }
+    }
+
+    function renderTable() {
+      let html = `
+        <table class="scholars-table">
+          <thead>
+            <tr>
+              <th style="width: 5%;">S.No</th>
+              <th style="width: 25%;">Scholar Name</th>
+              <th style="width: 15%;">Reg No</th>
+              <th style="width: 15%;">Department</th>
+              <th style="width: 20%;">Enter Marks (0-100)</th>
+              <th style="width: 10%;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      scholarsData.forEach((scholar, index) => {
+        const hasMarks = scholar.marks !== null && scholar.marks !== undefined && scholar.marks !== '';
+        const statusClass = hasMarks ? "status-saved" : "status-pending";
+        const statusText = hasMarks ? "✓ Saved" : "Pending";
+
+        html += `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${scholar.full_name}</strong></td>
+            <td>${scholar.registration_number}</td>
+            <td>${scholar.department}</td>
+            <td>
+              <input 
+                type="number" 
+                class="marks-input" 
+                min="0" 
+                max="100" 
+                value="${scholar.marks || ''}"
+                data-scholar="${scholar.username}"
+                onchange="saveMarks(this)"
+                placeholder="0-100"
+              >
+            </td>
+            <td>
+              <span class="status-badge ${statusClass}">${statusText}</span>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("scholarsContainer").innerHTML = html;
+    }
+
+    async function saveMarks(element) {
+      const scholarUsername = element.dataset.scholar;
+      const scholar = scholarsData.find(s => s.username === scholarUsername);
+      if (!scholar) return;
+
+      const row = element.closest("tr");
+      const marksInput = row.querySelector(".marks-input");
+
+      const marks = parseFloat(marksInput.value) || 0;
+
+      if (marks < 0 || marks > 100) {
+        showMessage("Marks must be between 0 and 100", "error");
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/committee/submit-marks`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scholar_username: scholarUsername,
+            marks,
+            committee_member_username: currentUser.username || COMMITTEE_ROLE,
+            committee_member_role: COMMITTEE_ROLE,
+            committee_member_name: COMMITTEE_NAME
+          })
+        });
+
+        if (!response.ok) throw new Error("Failed to save marks");
+
+        // Update the scholar data
+        scholar.marks = marks;
+
+        const statusSpan = row.querySelector(".status-badge");
+        statusSpan.className = "status-badge status-saved";
+        statusSpan.textContent = "✓ Saved";
+
+        showMessage("Marks saved successfully!", "success");
+        loadScholars();
+      } catch (error) {
+        showMessage("Error saving marks: " + error.message, "error");
+        console.error(error);
+      }
+    }
+
+    function showMessage(msg, type) {
+      const msgBox = document.getElementById("messageBox");
+      const className = type === "error" ? "error" : "success";
+      msgBox.innerHTML = `<div class="${className}">${msg}</div>`;
+      setTimeout(() => msgBox.innerHTML = "", 4000);
+    }
+
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+
+    function logout() {
+      goBackToResearchDirector();
+    }
+
+    init();
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

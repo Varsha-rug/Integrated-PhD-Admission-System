@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome Committee Member - PTU PhD Portal</title>
+  <style>
+    body {margin:0;font-family:'Segoe UI',sans-serif;background-color:#f8faff;color:#1e293b;}
+    .header{background-color:#004aad;color:white;text-align:center;padding:25px 10px;position:relative;box-shadow:0 3px 10px rgba(0,0,0,0.2);}
+    .ptu-logo{width:90px;display:block;margin:0 auto 8px;}
+    .logout-mini{position:absolute;top:10px;right:12px;background-color:white;color:#004aad;border:1px solid #004aad;font-size:11px;font-weight:600;padding:3px 9px;border-radius:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.15);transition:0.2s;}
+    .logout-mini:hover{background-color:#004aad;color:white;transform:scale(1.05);}
+    .content{display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;padding:50px 20px;min-height:calc(100vh - 180px);}
+    .card{width:320px;height:260px;background:white;border-radius:18px;box-shadow:0 4px 20px rgba(0,0,0,0.1);text-align:center;padding:30px 20px;border-top:6px solid #004aad;transition:0.4s;}
+    .card:hover{transform:translateY(-8px);box-shadow:0 6px 25px rgba(0,0,0,0.15);}
+    .card h3{color:#004aad;}
+    .btn{background-color:#004aad;color:white;border:none;padding:10px 22px;border-radius:8px;font-size:15px;cursor:pointer;transition:0.3s;}
+    .btn:hover{background-color:#1e56d8;transform:scale(1.05);}
+  </style>
+  <style>
+    .tabs{display:flex;gap:10px;margin:20px 0;border-bottom:2px solid #ddd; padding: 0 20px;}
+    .tab-btn{padding:12px 20px;background:none;border:none;cursor:pointer;font-size:14px;font-weight:600;color:#666;position:relative;transition:0.3s;}
+    .tab-btn.active{color:#004aad;}
+    .tab-btn.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:3px;background:#004aad;}
+    .tab-content{display:none; padding: 20px;}
+    .tab-content.active{display:block;}
+    .scholar-card{background:white;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);margin:20px 0;padding:20px;}
+    .scholar-header{font-size:18px;font-weight:bold;color:#004aad;margin-bottom:10px;}
+    .scholar-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+    .validation-form{background:#f0f9ff;border-left:4px solid #004aad;padding:15px;margin-top:15px;border-radius:8px;}
+    .form-group{margin:10px 0;}
+    .form-group label{display:block;font-weight:600;margin-bottom:5px;font-size:14px;}
+    .form-group input, .form-group select{width:100%;padding:8px;border:1px solid #ddd;border-radius:6px;font-size:14px;}
+    .btn-group{display:flex;gap:8px;margin-top:15px;}
+    .btn-submit{background:#16a34a;color:white;}
+    .no-scholars{text-align:center;font-size:16px;color:#666;margin:50px 0;}
+    .mark-link{color:#004aad;text-decoration:none;font-weight:500;}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>PhD Qualifying Exam Committee Portal</p>
+    <button class="logout-mini" onclick="goBackToRespectiveDashboard()" style="right:12px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to PhD Portal</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('interview', event)">🎤 Step 3: Selection Interview</button>
+    <button class="tab-btn" onclick="switchTab('dc-meeting', event)">🤝 Step 8/9: DC Meeting</button>
+  </div>
+
+  <div id="interview" class="tab-content active">
+    <h2>Selection Interview - Marks Entry</h2>
+    <p>Only verified scholars appear in this list.</p>
+    <div id="interview-list">Loading...</div>
+  </div>
+
+  <div id="dc-meeting" class="tab-content">
+    <h2>DC Meeting & Coursework Finalization</h2>
+    <p>Discussion and final decision on coursework based on academic background and supervisor input.</p>
+    <div id="dc-list">Loading...</div>
+  </div>
+
+  <script>
+    const API_URL = "/api";
+
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+
+    function logout() {
+      goBackToResearchDirector();
+    }
+
+    function switchTab(tabName, event) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+      if (event && event.target) {
+        event.target.classList.add('active');
+      }
+      loadData();
+    }
+
+    async function loadData() {
+        const interviewList = document.getElementById('interview-list');
+        const dcList = document.getElementById('dc-list');
+
+        try {
+            // Fetch subjects for course name mapping
+            const subjectsRes = await fetch(`${API_URL}/supervisor/available-courses`);
+            const subjects = await subjectsRes.json();
+            const courseMap = {};
+            subjects.forEach(course => {
+                courseMap[course.sid] = course.sname;
+            });
+
+            const allScholarsRes = await fetch(`${API_URL}/scholar/all/scholars`);
+            const allData = await allScholarsRes.json();
+            const scholars = allData.scholars || [];
+
+            // Step 3: Verified for Interview across all departments
+            const forInterview = scholars.filter(s => s.overall_status === 'Eligible for Interview');
+            displayInterview(forInterview);
+
+            // Step 8/9: DC Committee Review for supervisor-suggested coursework
+            const suggestedRes = await fetch(`${API_URL}/committee/suggested-courseworks`);
+            const suggestedData = await suggestedRes.json();
+            const forDC = suggestedData.scholars || [];
+            displayDC(forDC, courseMap);
+
+        } catch (err) {
+            console.error(err);
+            document.getElementById('interview-list').innerHTML = '<p class="no-scholars">⚠️ Could not load interview list.</p>';
+            document.getElementById('dc-list').innerHTML = '<p class="no-scholars">⚠️ Could not load DC review list.</p>';
+        }
+    }
+
+    function displayInterview(scholars) {
+        const listDiv = document.getElementById('interview-list');
+        if (scholars.length === 0) {
+            listDiv.innerHTML = '<p class="no-scholars">✓ No scholars pending interview marks.</p>';
+            return;
+        }
+
+        listDiv.innerHTML = scholars.map(scholar => `
+            <div class="scholar-card">
+                <div class="scholar-header">${scholar.full_name || scholar.username}</div>
+                <div class="scholar-details">
+                    <div class="detail-item"><strong>Registration:</strong> ${scholar.registration_number || 'N/A'}</div>
+                    <div class="detail-item"><strong>Research:</strong> ${scholar.research_title || 'N/A'}</div>
+                </div>
+                <div class="validation-form">
+                    <h4 style="margin-top:0;">Committee Members</h4>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px;">
+                        <div style="padding:10px;background:#eef2ff;border-radius:8px;text-align:center;">Committee Member 1</div>
+                        <div style="padding:10px;background:#eef2ff;border-radius:8px;text-align:center;">Committee Member 2</div>
+                        <div style="padding:10px;background:#eef2ff;border-radius:8px;text-align:center;">Committee Member 3</div>
+                        <div style="padding:10px;background:#eef2ff;border-radius:8px;text-align:center;">Committee Member 4</div>
+                    </div>
+                    <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 15px;">
+                        <div class="form-group">
+                            <label>Member 1 Marks</label>
+                            <input type="number" id="m1_${scholar.username}" min="0" max="100" placeholder="0-100">
+                        </div>
+                        <div class="form-group">
+                            <label>Member 2 Marks</label>
+                            <input type="number" id="m2_${scholar.username}" min="0" max="100" placeholder="0-100">
+                        </div>
+                        <div class="form-group">
+                            <label>Member 3 Marks</label>
+                            <input type="number" id="m3_${scholar.username}" min="0" max="100" placeholder="0-100">
+                        </div>
+                        <div class="form-group">
+                            <label>Member 4 Marks</label>
+                            <input type="number" id="m4_${scholar.username}" min="0" max="100" placeholder="0-100">
+                        </div>
+                    </div>
+                    <button class="btn btn-submit" onclick="submitInterview('${scholar.username}')">Submit Marks</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function submitInterview(username) {
+        const m1 = document.getElementById(`m1_${username}`).value;
+        const m2 = document.getElementById(`m2_${username}`).value;
+        const m3 = document.getElementById(`m3_${username}`).value;
+        const m4 = document.getElementById(`m4_${username}`).value;
+        const scores = [m1, m2, m3, m4].map((value) => parseFloat(value));
+        if (scores.some((score) => Number.isNaN(score))) {
+            alert('Please enter valid numeric marks for all 4 committee members.');
+            return;
+        }
+        if (scores.some((score) => score < 0 || score > 100)) {
+            alert('Marks must be between 0 and 100.');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_URL}/committee/submit-interview-marks`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, m1: scores[0], m2: scores[1], m3: scores[2], m4: scores[3] })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.message || 'Marks submitted successfully');
+                loadData();
+            } else {
+                alert('Error: ' + (data.error || 'Unable to submit marks'));
+            }
+        } catch (err) { alert('Error submitting marks'); }
+    }
+
+    function displayDC(scholars, courseMap) {
+        const listDiv = document.getElementById('dc-list');
+        if (scholars.length === 0) {
+            listDiv.innerHTML = '<p class="no-scholars">✓ No pending DC reviews.</p>';
+            return;
+        }
+
+        listDiv.innerHTML = scholars.map(scholar => `
+            <div class="scholar-card">
+                <div class="scholar-header">${scholar.full_name || scholar.username} - DC Review</div>
+                <div class="scholar-details" style="background:#f8fafc; padding:10px; border-radius:8px;">
+                    <div class="detail-item"><strong>Interview Avg:</strong> ${scholar.average_marks}</div>
+                    <div class="detail-item"><strong>Research:</strong> ${scholar.research_title}</div>
+                    <div class="detail-item"><strong>Supervisor Suggested Courses:</strong></div>
+                    <div class="detail-item" style="grid-column:span 2; padding-left:10px;">
+                        1. ${scholar.course_1 ? `${scholar.course_1} - ${courseMap[scholar.course_1] || 'Unknown'}` : 'N/A'}<br>
+                        2. ${scholar.course_2 ? `${scholar.course_2} - ${courseMap[scholar.course_2] || 'Unknown'}` : 'N/A'}<br>
+                        3. ${scholar.course_3 ? `${scholar.course_3} - ${courseMap[scholar.course_3] || 'Unknown'}` : 'N/A'}<br>
+                        4. ${scholar.course_4 ? `${scholar.course_4} - ${courseMap[scholar.course_4] || 'Unknown'}` : 'N/A'}
+                    </div>
+                </div>
+
+                <div class="validation-form">
+                    <h4 style="margin-top:0;">✅ Committee Decision</h4>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                        <input type="text" id="rc1_${scholar.username}" value="${scholar.course_1 || ''}" placeholder="Revised Course 1">
+                        <input type="text" id="rc2_${scholar.username}" value="${scholar.course_2 || ''}" placeholder="Revised Course 2">
+                        <input type="text" id="rc3_${scholar.username}" value="${scholar.course_3 || ''}" placeholder="Revised Course 3">
+                        <input type="text" id="rc4_${scholar.username}" value="${scholar.course_4 || ''}" placeholder="Revised Course 4">
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-submit" style="background:#16a34a" onclick="approveCoursework('${scholar.username}')">Approve Suggestion</button>
+                        <button class="btn btn-submit" style="background:#f59e0b" onclick="requestChanges('${scholar.username}')">Request Changes</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function approveCoursework(username) {
+        try {
+            const res = await fetch(`${API_URL}/committee/coursework-decision`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, action: 'APPROVE' })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.message || 'Coursework approved by committee');
+                loadData();
+            } else {
+                alert('Error: ' + (data.error || 'Unable to approve')); 
+            }
+        } catch (err) { alert('Error approving coursework'); }
+    }
+
+    async function requestChanges(username) {
+        const payload = {
+            username,
+            action: 'REQUEST_CHANGES',
+            course1: document.getElementById(`rc1_${username}`).value,
+            course2: document.getElementById(`rc2_${username}`).value,
+            course3: document.getElementById(`rc3_${username}`).value,
+            course4: document.getElementById(`rc4_${username}`).value
+        };
+        try {
+            const res = await fetch(`${API_URL}/committee/coursework-decision`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.message || 'Changes requested and sent to admin');
+                loadData();
+            } else {
+                alert('Error: ' + (data.error || 'Unable to request changes')); 
+            }
+        } catch (err) { alert('Error requesting changes'); }
+    }
+
+    // existing finalizeDC function preserved for manual override
+    async function finalizeDC(username) {
+        const payload = {
+            username,
+            course1: document.getElementById(`c1_${username}`).value,
+            course2: document.getElementById(`c2_${username}`).value,
+            course3: document.getElementById(`c3_${username}`).value,
+            course4: document.getElementById(`c4_${username}`).value
+        };
+        try {
+            const res = await fetch(`${API_URL}/committee/finalize-coursework`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                alert('Coursework Finalized and Approved by DC Committee!');
+                loadData();
+            }
+        } catch (err) { alert('Error finalizing coursework'); }
+    }
+
+    window.onload = loadData;
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>
+

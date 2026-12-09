@@ -1,0 +1,2877 @@
+/* ==========================================================================
+   PUDUCHERRY TECHNOLOGICAL UNIVERSITY (PTU)
+   Directorate of Research - Ph.D. Admission System (PR-EBA)
+   Unified Professional Blue + White Design System (Version 1.2)
+   ========================================================================== */
+
+:root {
+  /* Core Blue Palette */
+  --ptu-navy: #002147;          /* Primary Dark/Navy Blue (Headers, Brand, Strong Elements) */
+  --ptu-navy-dark: #001733;     /* Hover Dark Navy */
+  --ptu-blue: #0052cc;          /* Professional Medium Blue (Links, Highlights, Primary Buttons) */
+  --ptu-blue-hover: #003d99;    /* Hover Blue */
+  --ptu-blue-light: #f0f7ff;    /* Very Light Blue (Card Accents, Highlights, Info Boxes) */
+  --ptu-blue-border: #bfdbfe;   /* Light Blue Borders */
+  --ptu-blue-subtle: #e6f0fa;   /* Secondary light blue fill */
+
+  /* Neutral & Base Palette */
+  --ptu-bg: #f8fafc;            /* Clean University Page Background */
+  --ptu-card-bg: #ffffff;       /* Pure White for Cards, Modals, Forms */
+  --ptu-text-main: #0f172a;     /* Deep Navy-Slate for Main Headings and Primary Text */
+  --ptu-text-body: #1e293b;     /* Readable Dark Gray for Body */
+  --ptu-text-muted: #64748b;    /* Slate Gray for Subtitles and Meta */
+  --ptu-border: #cbd5e1;        /* Standard Light Gray Border */
+  --ptu-border-light: #e2e8f0;  /* Subtle Card Divider Border */
+
+  /* Standard Status Badges (Subdued, Professional) */
+  --status-success-bg: #f0fdf4;
+  --status-success-text: #15803d;
+  --status-success-border: #bbf7d0;
+
+  --status-warning-bg: #fffbeb;
+  --status-warning-text: #b45309;
+  --status-warning-border: #fde68a;
+
+  --status-danger-bg: #fef2f2;
+  --status-danger-text: #b91c1c;
+  --status-danger-border: #fecaca;
+
+  --status-info-bg: #eff6ff;
+  --status-info-text: #0052cc;
+  --status-info-border: #bfdbfe;
+
+  /* Typography & Layout Tokens */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-sm: 0 1px 3px rgba(0, 33, 71, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 33, 71, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 33, 71, 0.12);
+}
+
+/* Base Reset & Typography */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+}
+
+html, body {
+  background-color: var(--ptu-bg);
+  color: var(--ptu-text-body);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#main-content {
+  flex: 1 0 auto;
+}
+
+a {
+  color: var(--ptu-blue);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+a:hover {
+  color: var(--ptu-navy);
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   1. OFFICIAL PTU DoR HEADER (Matches sites.google.com/ptuniv.edu.in/dor)
+   ========================================================================== */
+
+/* DoR Site Header — black, full-width nav matching official PTU site reference */
+.dor-site-header {
+  background-color: #000000;
+  color: #ffffff;
+  box-shadow: none;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.dor-header-inner {
+  max-width: 100%;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-height: 48px;
+}
+
+/* DoR Brand / Logo */
+.dor-brand {
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 8px;
+  border-right: 1px solid rgba(255,255,255,0.25);
+  cursor: pointer;
+  min-width: 60px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+.dor-logo-text {
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  letter-spacing: 0.5px;
+}
+
+/* DoR Navigation */
+.dor-nav {
+  flex: 1;
+  overflow: visible;
+}
+
+.dor-nav-list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.dor-nav-link {
+  display: block;
+  color: #d8d8d8;
+  font-size: 12.5px;
+  font-weight: 400;
+  padding: 0 11px;
+  height: 48px;
+  line-height: 48px;
+  text-decoration: none;
+  transition: background-color 0.12s ease, color 0.12s ease;
+  white-space: nowrap;
+}
+
+.dor-nav-link:hover {
+  background-color: rgba(255,255,255,0.08);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.dor-nav-active {
+  background-color: rgba(255,255,255,0.12);
+  color: #ffffff;
+  font-weight: 400;
+}
+
+.dor-nav-search {
+  display: block;
+  color: #d8d8d8;
+  font-size: 14px;
+  padding: 0 11px;
+  height: 48px;
+  line-height: 48px;
+  text-decoration: none;
+  transition: background-color 0.12s ease;
+  cursor: pointer;
+}
+
+.dor-nav-search:hover {
+  background-color: rgba(255,255,255,0.08);
+  text-decoration: none;
+}
+
+/* More Navigation Dropdown */
+.dor-nav-more {
+  position: relative;
+}
+
+.dor-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background-color: #1a1a1a;
+  min-width: 200px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+  border-radius: 4px;
+  padding: 6px 0;
+  z-index: 1000;
+  border: 1px solid #333333;
+}
+
+.dor-nav-more:hover .dor-dropdown-menu,
+.dor-dropdown-menu.show {
+  display: block;
+}
+
+.dor-dropdown-item {
+  display: block;
+  padding: 9px 16px;
+  color: #d8d8d8;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dor-dropdown-item:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.dor-dropdown-item.hidden {
+  display: none !important;
+}
+
+/* Keep old PTU header styles for the internal portal views (dashboard, forms etc.) */
+.ptu-portal-header {
+  background-color: var(--ptu-navy);
+  color: #ffffff;
+  border-bottom: 3px solid var(--ptu-blue);
+  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.ptu-header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.ptu-header-brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.ptu-header-brand-wrap:hover {
+  text-decoration: none;
+}
+
+.ptu-seal-box {
+  width: 44px;
+  height: 44px;
+  background-color: #ffffff;
+  color: var(--ptu-navy);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 16px;
+  letter-spacing: 1px;
+  border: 2px solid var(--ptu-blue-border);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.ptu-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.ptu-brand-univ {
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.ptu-brand-sub {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #cbd5e1;
+  text-transform: uppercase;
+}
+
+.ptu-brand-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #93c5fd;
+  letter-spacing: 0.5px;
+}
+
+/* Header Navigation Links */
+.ptu-header-nav {
+  display: flex;
+  align-items: center;
+}
+
+.ptu-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+
+.ptu-nav-item {
+  color: #e2e8f0;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+
+.ptu-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.ptu-nav-item.active {
+  background-color: var(--ptu-blue);
+  color: #ffffff;
+}
+
+.ptu-nav-logout {
+  background-color: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.ptu-nav-logout:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+/* ==========================================================================
+   2. OFFICIAL PTU DoR HOME PAGE BODY STYLES
+   ========================================================================== */
+
+#home-view {
+  background-color: #f8fafc;
+  min-height: calc(100vh - 48px);
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Google Sites Slate Faceted Hero Banner (matches Image 1) */
+.dor-hero-banner {
+  width: 100%;
+  height: 210px;
+  background-color: #3b4252;
+  background-image:
+    linear-gradient(135deg, rgba(30, 41, 59, 0.92) 0%, rgba(51, 65, 85, 0.85) 50%, rgba(71, 85, 105, 0.9) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='300' viewBox='0 0 1400 300'%3E%3Cpolygon points='0,0 420,0 280,180 0,160' fill='%231e293b' fill-opacity='0.7'/%3E%3Cpolygon points='420,0 860,0 650,220 280,180' fill='%23334155' fill-opacity='0.6'/%3E%3Cpolygon points='860,0 1400,0 1150,190 650,220' fill='%23475569' fill-opacity='0.5'/%3E%3Cpolygon points='0,160 280,180 210,300 0,300' fill='%230f172a' fill-opacity='0.8'/%3E%3Cpolygon points='280,180 650,220 580,300 210,300' fill='%231e293b' fill-opacity='0.7'/%3E%3Cpolygon points='650,220 1150,190 1020,300 580,300' fill='%23334155' fill-opacity='0.6'/%3E%3Cpolygon points='1150,190 1400,0 1400,300 1020,300' fill='%231e293b' fill-opacity='0.85'/%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+/* Home page body — spacious centered white content, 1020px wide matching Image 1 & 2 */
+.dor-home-body {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 48px 60px 48px;
+  background-color: #ffffff;
+  min-height: calc(100vh - 48px - 210px - 44px);
+  box-shadow: none;
+  flex: 1 0 auto;
+}
+
+/* Scrolling announcement moving smoothly from right to left */
+.dor-marquee-wrapper {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 14px 0 26px 0;
+  box-sizing: border-box;
+}
+
+.dor-marquee-content {
+  display: inline-block;
+  white-space: nowrap;
+  padding-left: 100%;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 15.5px;
+  color: #111827;
+  letter-spacing: 0.2px;
+  animation: dorMarqueeRightToLeft 24s linear infinite;
+}
+
+.dor-marquee-wrapper:hover .dor-marquee-content {
+  animation-play-state: paused;
+}
+
+@keyframes dorMarqueeRightToLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* Official link layout matching Image 1 */
+.dor-links-grid {
+  display: flex;
+  justify-content: flex-start;
+  gap: 140px;
+  margin: 12px 0 24px 0;
+  flex-wrap: wrap;
+}
+
+.dor-links-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.dor-link-item {
+  margin-bottom: 4px;
+}
+
+.dor-official-link {
+  color: #0654ba;
+  font-size: 14.5px;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  text-decoration: underline;
+  cursor: pointer;
+  display: inline-block;
+  transition: color 0.15s ease;
+}
+
+.dor-official-link:hover {
+  color: #002f6c;
+  text-decoration: underline;
+}
+
+/* Google Sites bottom footer strip matching Image 1 & 2 */
+.dor-sites-footer {
+  background-color: #1e3a5f;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  border-top: 1px solid #cbd5e1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dor-info-icon-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: transparent;
+  color: #ffffff;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: Georgia, serif;
+  font-style: italic;
+  padding: 0;
+  line-height: 1;
+  transition: background-color 0.15s ease;
+}
+
+.dor-info-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Content sections */
+.dor-content-section {
+  margin-bottom: 32px;
+  padding-top: 4px;
+}
+
+.dor-section-heading {
+  font-size: 22px;
+  font-weight: 700;
+  color: #202124;
+  margin-bottom: 16px;
+  margin-top: 8px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dor-body-text {
+  font-size: 14.5px;
+  color: #3c4043;
+  line-height: 1.75;
+  margin-bottom: 14px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dor-body-text a {
+  color: #1a73e8;
+  text-decoration: underline;
+}
+
+.dor-body-text a:hover {
+  color: #0d47a1;
+}
+
+/* Numbered discipline list */
+.dor-discipline-list {
+  margin: 16px 0 20px 32px;
+  font-size: 14.5px;
+  color: #3c4043;
+  line-height: 1.85;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dor-discipline-list li {
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   2. UNIVERSAL PROFESSIONAL PTU FOOTER + DoR SITE FOOTER
+   ========================================================================== */
+
+/* Official DoR Site Footer — full-width dark slate */
+.dor-site-footer {
+  background-color: #2c3e50;
+  color: #ffffff;
+  padding: 28px 20px;
+  text-align: center;
+  margin-top: 0;
+  width: 100%;
+  border-top: 1px solid #1a2530;
+}
+
+.dor-footer-inner {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.dor-footer-maintained {
+  font-size: 13px;
+  color: #95a5a6;
+  margin-bottom: 5px;
+  font-weight: 400;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dor-footer-org {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ecf0f1;
+  margin-bottom: 4px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dor-footer-univ {
+  font-size: 14px;
+  color: #bdc3c7;
+  margin-bottom: 2px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.dor-footer-addr {
+  font-size: 13px;
+  color: #95a5a6;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+.ptu-portal-footer {
+  background-color: #001733;
+  color: #cbd5e1;
+  border-top: 3px solid var(--ptu-navy);
+  padding: 30px 24px 20px 24px;
+  margin-top: 50px;
+  flex-shrink: 0;
+}
+
+.ptu-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 25px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ptu-footer-col {
+  flex: 1 1 300px;
+}
+
+.ptu-footer-title {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.ptu-footer-dept {
+  color: #93c5fd;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.ptu-footer-text {
+  font-size: 12.5px;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+.ptu-footer-meta {
+  text-align: right;
+  font-size: 12.5px;
+}
+
+.ptu-footer-meta a {
+  color: #93c5fd;
+}
+
+.ptu-footer-copy {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* ==========================================================================
+   3. UTILITY CLASSES (CRITICAL)
+   ========================================================================== */
+
+/* Hide/Show views — used by JS showView() function */
+.hidden {
+  display: none !important;
+}
+
+/* All page views use this class */
+.view-section {
+  display: block;
+}
+
+/* Text utilities */
+.text-center { text-align: center; }
+.text-left   { text-align: left; }
+.text-right  { text-align: right; }
+.text-muted  { color: var(--ptu-text-muted); }
+
+/* ==========================================================================
+   4. UNIVERSAL CONTAINER & CARD DESIGN SYSTEM
+   ========================================================================== */
+
+.container {
+  max-width: 1100px;
+  margin: 25px auto;
+  padding: 0 20px;
+}
+
+/* Standard White University Portal Card */
+.portal-card {
+  background-color: var(--ptu-card-bg);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--ptu-border-light);
+  border-top: 4px solid var(--ptu-blue);
+  box-shadow: 0 2px 8px rgba(0, 33, 71, 0.07), 0 1px 3px rgba(0, 33, 71, 0.04);
+  padding: 28px;
+  margin-bottom: 24px;
+}
+
+.portal-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  border-bottom: 2px solid var(--ptu-blue-border);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.portal-card-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ptu-navy);
+}
+
+.portal-section-heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ptu-navy);
+  margin-top: 24px;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--ptu-blue-border);
+}
+
+/* ==========================================================================
+   4. UNIVERSAL BUTTONS (BLUE + WHITE IDENTITY)
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.18s ease;
+  line-height: 1.4;
+}
+
+/* Primary Button: Professional Blue Background + White Text */
+.btn-primary, .btn-blue {
+  background-color: var(--ptu-blue);
+  color: #ffffff !important;
+  border-color: var(--ptu-blue);
+  box-shadow: 0 1px 3px rgba(0, 82, 204, 0.2);
+}
+
+.btn-primary:hover, .btn-blue:hover {
+  background-color: var(--ptu-blue-hover);
+  border-color: var(--ptu-blue-hover);
+  box-shadow: 0 2px 6px rgba(0, 82, 204, 0.3);
+  text-decoration: none;
+}
+
+/* Secondary Button: White Background + Professional Blue Border & Text */
+.btn-secondary, .btn-white {
+  background-color: #ffffff;
+  color: var(--ptu-blue) !important;
+  border-color: var(--ptu-blue);
+}
+
+.btn-secondary:hover, .btn-white:hover {
+  background-color: var(--ptu-blue-light);
+  color: var(--ptu-blue-hover) !important;
+  border-color: var(--ptu-blue-hover);
+  text-decoration: none;
+}
+
+/* Outline Accent Button */
+.btn-outline {
+  background-color: transparent;
+  color: var(--ptu-blue) !important;
+  border-color: var(--ptu-blue);
+}
+
+.btn-outline:hover {
+  background-color: var(--ptu-blue-light);
+  color: var(--ptu-navy) !important;
+  text-decoration: none;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-lg {
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+/* Hero Special Blue Apply Button */
+.btn-ptu-apply {
+  background-color: var(--ptu-blue);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 13px 28px;
+  border-radius: var(--radius-sm);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+  letter-spacing: 0.3px;
+}
+
+.btn-ptu-apply:hover {
+  background-color: #ffffff;
+  color: var(--ptu-navy);
+  border-color: var(--ptu-navy);
+}
+
+/* ==========================================================================
+   5. UNIVERSAL FORM CONTROLS & INPUTS
+   ========================================================================== */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ptu-text-main);
+  margin-bottom: 6px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 10px 13px;
+  font-size: 13.5px;
+  font-family: var(--font-sans);
+  color: var(--ptu-text-body);
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--ptu-blue);
+  box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.12), 0 1px 2px rgba(0, 82, 204, 0.08);
+}
+
+.form-control:disabled, .form-control[disabled] {
+  background-color: var(--ptu-blue-light);
+  border-color: var(--ptu-blue-border);
+  color: #475569;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   6. APPLICATION WIZARD MULTI-STEP PROGRESS BAR (7 STEPS)
+   ========================================================================== */
+
+.wizard-stepper-container {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-blue-border);
+  border-top: 3px solid var(--ptu-blue);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 33, 71, 0.06);
+}
+
+.wizard-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  overflow-x: auto;
+  padding: 5px 0;
+}
+
+.stepper-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  min-width: 90px;
+}
+
+.stepper-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid var(--ptu-border);
+  color: var(--ptu-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 6px;
+  transition: all 0.2s ease;
+}
+
+.stepper-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ptu-text-muted);
+  line-height: 1.2;
+}
+
+/* Active Step */
+.stepper-step.active .stepper-circle {
+  background-color: var(--ptu-blue);
+  border-color: var(--ptu-blue);
+  color: #ffffff;
+  box-shadow: 0 0 0 4px var(--ptu-blue-border);
+}
+
+.stepper-step.active .stepper-label {
+  color: var(--ptu-blue);
+  font-weight: 700;
+}
+
+/* Completed Step */
+.stepper-step.completed .stepper-circle {
+  background-color: #ffffff;
+  border-color: var(--ptu-blue);
+  color: var(--ptu-blue);
+  font-weight: 800;
+}
+
+.stepper-step.completed .stepper-label {
+  color: var(--ptu-text-body);
+}
+
+.stepper-line {
+  flex: 1;
+  height: 2px;
+  background-color: var(--ptu-border);
+  margin: 0 8px 20px 8px;
+  min-width: 25px;
+}
+
+.stepper-line.completed {
+  background-color: var(--ptu-blue);
+}
+
+/* App ID Banner in Wizard */
+.app-id-input-wrapper {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-blue-border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 1px 4px rgba(0, 33, 71, 0.06);
+  border-left: 5px solid var(--ptu-blue);
+}
+
+.app-id-input-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--ptu-navy);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.app-id-disabled-input {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--ptu-navy) !important;
+  background-color: var(--ptu-blue-light) !important;
+  border: 1px solid var(--ptu-blue-border) !important;
+  padding: 10px 14px;
+}
+
+/* ==========================================================================
+   7. STATUS BADGES & ALERTS
+   ========================================================================== */
+
+.badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border: 1px solid transparent;
+}
+
+.badge-success {
+  background-color: var(--status-success-bg);
+  color: var(--status-success-text);
+  border-color: var(--status-success-border);
+}
+
+.badge-warning {
+  background-color: var(--status-warning-bg);
+  color: var(--status-warning-text);
+  border-color: var(--status-warning-border);
+}
+
+.badge-danger {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border-color: var(--status-danger-border);
+}
+
+.badge-info, .badge-required {
+  background-color: var(--status-info-bg);
+  color: var(--status-info-text);
+  border-color: var(--status-info-border);
+}
+
+.badge-conditional {
+  background-color: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.alert-error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.verify-box {
+  border-radius: var(--radius-sm);
+  padding: 16px 20px;
+  margin-top: 20px;
+  font-size: 13.5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 1px solid var(--ptu-border);
+  background-color: #ffffff;
+}
+
+.verify-box.verified {
+  background-color: var(--status-success-bg);
+  border-color: var(--status-success-border);
+  color: #14532d;
+}
+
+.verify-box.not_eligible {
+  background-color: var(--status-danger-bg);
+  border-color: var(--status-danger-border);
+  color: #7f1d1d;
+}
+
+.verify-box.manual {
+  background-color: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+  color: #78350f;
+}
+
+.verify-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   8. UNIFIED TABLES & CHECKLISTS
+   ========================================================================== */
+
+.checklist-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  font-size: 13px;
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-border-light);
+}
+
+.checklist-table th {
+  background-color: var(--ptu-blue);
+  color: #ffffff;
+  padding: 11px 14px;
+  text-align: left;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border-right: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.checklist-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--ptu-border-light);
+  color: var(--ptu-text-body);
+  vertical-align: middle;
+}
+
+.checklist-table tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.checklist-table tbody tr:hover {
+  background-color: var(--ptu-blue-light);
+}
+
+/* ==========================================================================
+   9. STUDENT DASHBOARD (BLUE + WHITE UNIFIED LAYOUT)
+   ========================================================================== */
+
+.dashboard-container {
+  display: flex;
+  min-height: calc(100vh - 180px);
+  background-color: var(--ptu-bg);
+}
+
+/* Sidebar Navigation */
+.dashboard-sidebar {
+  width: 260px;
+  background: linear-gradient(180deg, var(--ptu-navy) 0%, #001a3d 100%);
+  color: #ffffff;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--ptu-navy-dark);
+}
+
+.sidebar-brand-box {
+  padding: 22px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background-color: var(--ptu-navy-dark);
+}
+
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.sidebar-subtitle {
+  font-size: 12px;
+  color: #93c5fd;
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+.sidebar-menu {
+  list-style: none;
+  padding: 12px 0;
+  flex: 1;
+}
+
+.sidebar-menu li {
+  margin-bottom: 2px;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 20px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  text-decoration: none;
+  border-left-color: var(--ptu-blue-border);
+}
+
+.sidebar-link.active {
+  background-color: var(--ptu-blue);
+  color: #ffffff;
+  font-weight: 700;
+  border-left-color: #ffffff;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.sidebar-icon {
+  font-size: 15px;
+  width: 20px;
+  text-align: center;
+}
+
+/* Main Dashboard Area */
+.dashboard-main-area {
+  flex: 1;
+  padding: 25px 30px;
+  overflow-y: auto;
+}
+
+.dashboard-top-header {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-border-light);
+  border-left: 4px solid var(--ptu-blue);
+  border-radius: var(--radius-md);
+  padding: 18px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(0, 33, 71, 0.06);
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.dash-user-welcome {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ptu-navy);
+}
+
+.dash-user-sub {
+  font-size: 13px;
+  color: var(--ptu-text-muted);
+  margin-top: 3px;
+}
+
+.dashboard-card {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-blue-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 8px rgba(0, 33, 71, 0.06);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.dashboard-card-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ptu-navy);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1.5px solid var(--ptu-blue-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Dashboard Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.stat-box {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-blue-border);
+  border-top: 3px solid var(--ptu-blue);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  box-shadow: 0 2px 6px rgba(0, 33, 71, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.stat-box:hover {
+  box-shadow: 0 4px 12px rgba(0, 33, 71, 0.1);
+}
+
+.stat-box-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--ptu-text-muted);
+}
+
+.stat-box-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ptu-blue);
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   10. SPECIFIC VIEW STYLING (ALL COHESIVE BLUE + WHITE)
+   ========================================================================== */
+
+/* Home / Landing Page */
+.home-page-body {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.marquee-container {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-blue-border);
+  border-left: 4px solid var(--ptu-navy);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee-text {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ptu-navy);
+  display: inline-block;
+  animation: marquee-scroll 22s linear infinite;
+}
+
+@keyframes marquee-scroll {
+  0%   { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+.hero-admission-box {
+  background-color: var(--ptu-navy);
+  color: #ffffff;
+  border-radius: var(--radius-md);
+  padding: 30px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-md);
+  flex-wrap: wrap;
+  gap: 20px;
+  border: 1px solid var(--ptu-navy-dark);
+}
+
+.hero-admission-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.hero-admission-subtitle {
+  font-size: 13.5px;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+.reference-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.reference-link-card {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-border-light);
+  border-top: 3px solid var(--ptu-blue);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.reference-link-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ptu-navy);
+  margin-bottom: 8px;
+}
+
+.reference-link-desc {
+  font-size: 13px;
+  color: var(--ptu-text-muted);
+  margin-bottom: 14px;
+}
+
+/* Auth Choice Cards */
+.auth-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.auth-choice-card {
+  background-color: #ffffff;
+  border: 1px solid var(--ptu-border);
+  border-top: 4px solid var(--ptu-blue);
+  border-radius: var(--radius-md);
+  padding: 30px 24px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 33, 71, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.auth-choice-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 33, 71, 0.12);
+  transform: translateY(-2px);
+}
+
+.auth-choice-icon {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.auth-choice-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ptu-navy);
+  margin-bottom: 8px;
+}
+
+.auth-choice-desc {
+  font-size: 13px;
+  color: var(--ptu-text-muted);
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+
+/* Academic Marks Live Preview Box */
+.marks-preview-box {
+  background-color: var(--ptu-blue-light);
+  border: 1px solid var(--ptu-blue-border);
+  border-left: 4px solid var(--ptu-blue);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--ptu-navy);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 82, 204, 0.08);
+}
+
+/* Payment Methods Grid */
+.payment-methods-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.payment-method-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  background-color: #ffffff;
+  border: 1.5px solid var(--ptu-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 13.5px;
+}
+
+.payment-method-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background-color: #f8fafc;
+  border: 1px solid var(--ptu-border);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.payment-method-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.payment-method-label:hover {
+  border-color: var(--ptu-blue);
+  background-color: var(--ptu-blue-light);
+}
+
+.payment-method-label:has(input[type="radio"]:checked) {
+  border-color: var(--ptu-blue);
+  background-color: var(--ptu-blue-light);
+  box-shadow: 0 0 0 1px var(--ptu-blue);
+}
+
+.payment-method-label:has(input[type="radio"]:checked) .payment-method-icon {
+  border-color: var(--ptu-blue);
+  background-color: #eef4ff;
+}
+
+.payment-method-label:has(input[type="radio"]:checked) .payment-method-content strong {
+  color: var(--ptu-navy);
+  font-weight: 700;
+}
+
+.payment-form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.payment-form-group .form-control {
+  font-size: 14px;
+  padding: 10px 12px;
+}
+
+/* Modal Overlay */
+.payment-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: rgba(0, 23, 51, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 20px;
+}
+
+.payment-gateway-box {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 480px;
+  border-radius: var(--radius-md);
+  border-top: 4px solid var(--ptu-blue);
+  box-shadow: 0 12px 36px rgba(0, 33, 71, 0.2);
+  overflow: hidden;
+}
+
+.gateway-header {
+  background: linear-gradient(135deg, var(--ptu-navy) 0%, var(--ptu-blue) 100%);
+  color: #ffffff;
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gateway-header h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.gateway-body {
+  padding: 24px;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3.5px solid var(--ptu-blue-light);
+  border-top-color: var(--ptu-navy);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Utilities */
+.hidden {
+  display: none !important;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-20 {
+  margin-top: 20px;
+}
+
+/* ==========================================================================
+   11. RESPONSIVE DESIGN (DESKTOP, LAPTOP, TABLET, MOBILE)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .dashboard-container {
+    flex-direction: column;
+  }
+  .dashboard-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 2px solid var(--ptu-navy-dark);
+  }
+  .sidebar-menu {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+  }
+  .sidebar-menu li {
+    flex: 1 1 auto;
+  }
+  .sidebar-link {
+    padding: 8px 12px;
+    font-size: 12.5px;
+  }
+  .dashboard-main-area {
+    padding: 20px 15px;
+  }
+  /* DoR header nav wrapping */
+  .dor-nav-list {
+    flex-wrap: wrap;
+  }
+  .dor-nav-link {
+    height: auto;
+    line-height: 1.4;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  .dor-nav-search {
+    height: auto;
+    line-height: 1.4;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ptu-header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 16px;
+  }
+  .ptu-nav-links {
+    flex-wrap: wrap;
+    margin-top: 8px;
+    gap: 4px;
+  }
+  .ptu-nav-item {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+  .ptu-footer-inner {
+    flex-direction: column;
+    gap: 20px;
+  }
+  .ptu-footer-meta {
+    text-align: left;
+  }
+  .hero-admission-box {
+    padding: 20px;
+    text-align: center;
+    justify-content: center;
+  }
+  .hero-admission-title {
+    font-size: 20px;
+  }
+  .btn-ptu-apply {
+    width: 100%;
+  }
+  .portal-card {
+    padding: 20px 16px;
+  }
+  .checklist-table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .wizard-stepper {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .ptu-brand-univ {
+    font-size: 12px;
+  }
+  .ptu-brand-sub {
+    font-size: 10.5px;
+  }
+}
+
+/* ========================================================================== */
+/* ROYAL BLUE + WHITE ADMIN CANDIDATE TABLE (University Directorate Admin Theme) */
+/* ========================================================================== */
+.admin-table-container {
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(30, 58, 138, 0.08);
+  overflow: hidden;
+  margin-top: 15px;
+}
+
+.admin-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: #F5F8FF;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-filter-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1E3A8A;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.admin-filter-control {
+  font-size: 13px;
+  height: 34px;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #172033;
+}
+
+.admin-filter-control:focus {
+  border-color: #4169E1;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.2);
+}
+
+.admin-table-scroll {
+  overflow-x: auto;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.admin-candidate-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  color: #172033;
+  margin-bottom: 0;
+}
+
+.admin-candidate-table thead th {
+  background: #1E3A8A;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.3px;
+  padding: 12px 14px;
+  border: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  white-space: nowrap;
+}
+
+.admin-candidate-table thead th.text-center {
+  text-align: center;
+}
+
+.admin-candidate-table tbody tr {
+  background: #ffffff;
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.admin-candidate-table tbody tr:nth-child(even) {
+  background: #fafcff;
+}
+
+.admin-candidate-table tbody tr:hover {
+  background: #F5F8FF !important;
+}
+
+.admin-candidate-table tbody tr.active-selected-row {
+  background: #e0ecff !important;
+  border-left: 3px solid #4169E1;
+}
+
+.admin-candidate-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+
+.admin-candidate-table td.text-center {
+  text-align: center;
+}
+
+.admin-app-id-link {
+  font-weight: 700;
+  color: #1E3A8A;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+
+.admin-scholar-name {
+  font-weight: 600;
+  color: #172033;
+}
+
+.admin-scholar-email {
+  font-size: 11.5px;
+  color: #64748b;
+  display: block;
+}
+
+.admin-dept-cell {
+  font-weight: 500;
+  color: #1e293b;
+  max-width: 240px;
+  word-wrap: break-word;
+  white-space: normal;
+}
+
+.badge-region-ut {
+  display: inline-block;
+  background: #e0ecff;
+  color: #1E3A8A;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #bfdbfe;
+  text-align: center;
+  min-width: 32px;
+}
+
+.badge-region-os {
+  display: inline-block;
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+  min-width: 32px;
+}
+
+.badge-status-completed {
+  display: inline-block;
+  background: #ecfdf5;
+  color: #065f46;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #a7f3d0;
+  white-space: nowrap;
+}
+
+.badge-status-scheduled {
+  display: inline-block;
+  background: #eff6ff;
+  color: #1e40af;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #bfdbfe;
+  white-space: nowrap;
+}
+
+.badge-status-pending {
+  display: inline-block;
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+.btn-admin-eval {
+  background: #4169E1;
+  color: #ffffff !important;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(65, 105, 225, 0.25);
+  transition: all 0.15s ease;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.btn-admin-eval:hover {
+  background: #1E3A8A;
+  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.35);
+  transform: translateY(-1px);
+}
+
+.admin-table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #F5F8FF;
+  border-top: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.admin-pagination-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-page-nav {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1E3A8A;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-page-nav:hover:not(:disabled) {
+  background: #4169E1;
+  color: #ffffff;
+  border-color: #4169E1;
+}
+
+.btn-page-nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-indicator-badge {
+  font-weight: 700;
+  color: #1E3A8A;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+/* ========================================================================== */
+/* RESPONSIVE SCRUTINY & ELIGIBLE ADMIN TABLES                                */
+/* (Fits browser width on laptop/desktop — no page-level horizontal scroll)   */
+/* ========================================================================== */
+.admin-scrutiny-table,
+.admin-eligible-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.admin-scrutiny-table thead th,
+.admin-eligible-table thead th {
+  white-space: normal;            /* wrap long headers instead of forcing nowrap */
+  overflow-wrap: break-word;
+  padding: 10px 10px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.admin-scrutiny-table td {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+.admin-eligible-table td {
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Compact, full-width controls inside scrutiny table cells */
+.admin-scrutiny-table .admin-cell-control {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 3px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.admin-scrutiny-table select.admin-cell-control {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-scrutiny-table .btn-sm {
+  min-height: 28px;
+}
+
+.scrutiny-status-tabs .scrutiny-tab-btn {
+  min-height: 32px;
+}
+
+/* Keep admin panels within the viewport width on laptop/desktop resolutions */
+#admin-panel-content {
+  max-width: 100%;
+}
+
+@media (max-width: 1180px) {
+  .admin-scrutiny-table thead th,
+  .admin-eligible-table thead th {
+    font-size: 11.5px;
+    padding: 9px 8px;
+  }
+
+  .admin-scrutiny-table td {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+
+  .admin-scrutiny-table .admin-cell-control {
+    font-size: 11px;
+  }
+}
+
+/* ==========================================================================
+   12. RESEARCH DIRECTOR DASHBOARD & CANDIDATE DETAIL STYLES
+   ========================================================================== */
+.rd-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: linear-gradient(135deg, #002147 0%, #003366 50%, #0052cc 100%);
+  color: #ffffff;
+  padding: 22px 26px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgba(0, 33, 71, 0.16);
+  border-left: 5px solid #dc2626;
+}
+
+.rd-dashboard-header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rd-dashboard-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rd-dashboard-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+
+.rd-role-badge {
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11.5px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.rd-dashboard-subtitle {
+  font-size: 13.5px;
+  color: #bfdbfe;
+}
+
+.rd-logout-btn {
+  border: 1.5px solid #ffffff;
+  font-weight: 700;
+  color: #002147;
+  padding: 8px 18px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.rd-logout-btn:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   13. ASSOCIATE DEAN DASHBOARD STYLES (Separate from Research Director)
+   ========================================================================== */
+.ad-dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: linear-gradient(135deg, #002147 0%, #003366 50%, #0052cc 100%);
+  color: #ffffff;
+  padding: 22px 26px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px rgba(0, 33, 71, 0.16);
+  border-left: 5px solid #16a34a;
+}
+
+.ad-dashboard-header-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-width: 260px;
+}
+
+.ad-dashboard-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ad-dashboard-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+
+.ad-role-badge {
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 11.5px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.ad-dashboard-depts {
+  font-size: 13px;
+  color: #bfdbfe;
+  margin-top: 2px;
+}
+
+.ad-logout-btn {
+  border: 1.5px solid #ffffff;
+  font-weight: 700;
+  color: #002147;
+  padding: 8px 18px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  background: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ad-logout-btn:hover {
+  background: #f1f5f9;
+  transform: translateY(-1px);
+}
+
+.ad-departments-section {
+  margin-bottom: 26px;
+}
+
+.ad-section-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #002147;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ad-dept-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.ad-dept-card {
+  background: #ffffff;
+  border: 1px solid var(--ptu-border);
+  border-radius: 12px;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+}
+
+.ad-dept-card:hover {
+  border-color: var(--ptu-blue);
+  box-shadow: 0 6px 18px rgba(30, 58, 138, 0.12);
+  transform: translateY(-2px);
+  background: #f8fafc;
+}
+
+.ad-dept-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1E3A8A, #2563eb);
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
+}
+
+.ad-dept-name {
+  font-weight: 800;
+  font-size: 15px;
+  color: #002147;
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
+.ad-dept-code {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.ad-entrance-btn {
+  background-color: var(--ptu-blue);
+  color: #ffffff !important;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 82, 204, 0.2);
+  width: fit-content;
+  max-width: fit-content;
+  align-self: flex-start;
+}
+
+.ad-entrance-btn:hover {
+  background-color: var(--ptu-blue-hover);
+  box-shadow: 0 2px 6px rgba(0, 82, 204, 0.3);
+}
+
+.ad-entrance-btn:active {
+  transform: scale(0.97);
+}
+
+.ad-candidates-section {
+  background: #ffffff;
+  border: 1px solid var(--ptu-border-light);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.ad-candidates-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.ad-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--ptu-border-light);
+  border-radius: 6px;
+}
+
+.ad-candidate-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  background-color: #ffffff;
+}
+
+.ad-candidate-table th {
+  background-color: var(--ptu-blue);
+  color: #ffffff;
+  padding: 11px 14px;
+  text-align: left;
+  font-weight: 700;
+}
+
+.ad-candidate-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--ptu-border-light);
+  color: var(--ptu-text-body);
+  vertical-align: middle;
+}
+
+.ad-candidate-table tbody tr:nth-child(even) {
+  background-color: #f8fafc;
+}
+
+.ad-candidate-table tbody tr:hover {
+  background-color: var(--ptu-blue-light);
+}
+
+/* ==========================================================================
+   Filter & Statistics Toolbar
+   ========================================================================== */
+
+
+.rd-filter-bar {
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  border: 1px solid var(--ptu-blue-border);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 33, 71, 0.05);
+  border-radius: var(--radius-md);
+}
+
+.rd-filter-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.rd-filter-controls {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+}
+
+.rd-search-control {
+  min-width: 260px;
+  flex: 1 1 auto;
+}
+
+.rd-stats-pills {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rd-stat-pill {
+  font-size: 12.5px;
+  padding: 6px 14px;
+  font-weight: 600;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rd-stat-puducherry {
+  background: #eff6ff;
+  color: #0052cc;
+  border: 1.5px solid #bfdbfe;
+}
+
+.rd-stat-other {
+  background: #f8fafc;
+  color: #002147;
+  border: 1.5px solid #cbd5e1;
+}
+
+.rd-stat-total {
+  background: #002147;
+  color: #ffffff;
+  border: 1.5px solid #002147;
+}
+
+/* Section Containers & Headers */
+.rd-section-block {
+  margin-bottom: 36px;
+}
+
+.rd-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 2.5px solid #0052cc;
+}
+
+.rd-section-header-other {
+  border-bottom-color: #002147;
+}
+
+.rd-section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rd-section-icon {
+  font-size: 22px;
+}
+
+.rd-section-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #002147;
+  margin: 0;
+  letter-spacing: 0.2px;
+}
+
+.rd-section-badge {
+  background: #0052cc;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 5px 14px;
+  border-radius: 12px;
+}
+
+.rd-section-header-other .rd-section-badge {
+  background: #002147;
+}
+
+/* Candidates Card Grid (Neat responsive grid, fills available width evenly) */
+.rd-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  justify-items: stretch;
+  align-items: stretch;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1400px) {
+  .rd-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .rd-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  .rd-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rd-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+
+/* CANDIDATE CARD (Plain White, responsive width & height) */
+.rd-candidate-card {
+  width: 100%;
+  min-height: 200px;
+  max-width: 360px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 33, 71, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 680px) {
+  .rd-candidate-card {
+    min-height: 180px;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .rd-candidate-card {
+    min-height: 160px;
+    padding: 10px 14px;
+  }
+}
+
+.rd-candidate-card:hover {
+  transform: translateY(-3px);
+  border-color: #0052cc;
+  box-shadow: 0 8px 20px rgba(0, 33, 71, 0.1);
+}
+
+.rd-candidate-card:active {
+  transform: scale(0.99);
+}
+
+.rd-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rd-app-id-pill {
+  font-family: 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0052cc;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 3px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+}
+
+/* Candidate Name Prominent (Bold, Truncated neatly if too long) */
+.rd-candidate-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 8px;
+  line-height: 1.25;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Neat Metadata Arrangement */
+.rd-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 8px;
+  font-size: 12.5px;
+}
+
+.rd-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.rd-meta-label {
+  color: #64748b;
+  font-weight: 600;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+
+.rd-meta-val {
+  color: #1e293b;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  font-size: 12px;
+}
+
+/* Clear View Details Action Area */
+.rd-card-action {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.rd-view-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0052cc;
+  background: #f0f7ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.rd-candidate-card:hover .rd-view-link {
+  background: #0052cc;
+  color: #ffffff;
+  border-color: #0052cc;
+  box-shadow: 0 2px 8px rgba(0, 82, 204, 0.2);
+}
+
+.rd-loading-card {
+  grid-column: 1 / -1;
+  padding: 24px;
+  color: #64748b;
+  font-style: italic;
+  font-size: 13.5px;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.rd-empty-card {
+  grid-column: 1 / -1;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 24px;
+  text-align: center;
+  color: #64748b;
+  font-style: italic;
+  font-size: 13.5px;
+}
+
+.rd-detail-nav-bar {
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Detail Card Styling */
+.rd-detail-header-card {
+  background: linear-gradient(135deg, #002147 0%, #003366 50%, #0052cc 100%);
+  color: #ffffff;
+  padding: 20px 24px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 16px rgba(0, 33, 71, 0.15);
+  border-left: 5px solid #dc2626;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 50% / 50% Equal Width Grid for Detail Cards (Evenly occupies all horizontal space) */
+.rd-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 860px) {
+  .rd-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.rd-detail-section {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rd-detail-section-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1e3a8a;
+  border-bottom: 2px solid #dbeafe;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rd-info-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rd-info-table tr {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.rd-info-table tr:last-child {
+  border-bottom: none;
+}
+
+.rd-info-table th {
+  text-align: left;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+  width: 40%;
+  vertical-align: top;
+}
+
+.rd-info-table td {
+  text-align: left;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  color: #0f172a;
+  font-weight: 700;
+  vertical-align: top;
+}
+
+
+
+/* ==========================================================================
+   RD DASHBOARD LAYOUT FIX — Fill available width, remove empty space
+   ========================================================================== */
+
+/* Remove fixed-width container restriction for RD dashboard */
+#rd-panel-content,
+#admin-view #admin-panel-content {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 16px !important;
+}
+
+/* RD containers - width/box-sizing only; display is set to block below */
+#rd-puducherry-cards-container,
+#rd-other-state-cards-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Reduce section block margin for tighter layout */
+#rd-candidates-list-view .rd-section-block {
+  margin-bottom: 24px !important;
+}
+
+/* Filter bar — full width */
+#rd-candidates-list-view .rd-filter-bar {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-bottom: 20px !important;
+}
+
+
+/* ==========================================================================
+   RD DASHBOARD TABLE LAYOUT FIX
+   The RD candidate list is rendered as an HTML table (not cards).
+   The parent containers carry .rd-cards-grid class which forces a grid
+   layout that constrains the table width. Override to block + full width.
+   ========================================================================== */
+
+/* Override grid display on RD table containers */
+#rd-puducherry-cards-container,
+#rd-other-state-cards-container {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  overflow-x: visible !important;
+}
+
+/* Ensure the RD candidates list view fills full available width */
+#rd-candidates-list-view {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Remove the 1100px container restriction for the admin view */
+#admin-view .admin-container,
+#admin-view .container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 16px !important;
+}
+
+/* RD panel content — full width */
+#rd-panel-content {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 0 16px !important;
+  box-sizing: border-box !important;
+}
+
+/* RD filter bar — full width, no horizontal overflow */
+#rd-candidates-list-view .rd-filter-bar,
+#rd-candidates-list-view .rd-filter-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+#rd-candidates-list-view .rd-filter-controls {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+}
+
+/* RD tables — fill container width, distribute columns */
+#rd-puducherry-cards-container table,
+#rd-other-state-cards-container table {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+  border-collapse: collapse !important;
+  box-sizing: border-box !important;
+}
+
+/* Responsive: allow horizontal scroll on small screens only */
+@media (min-width: 1200px) {
+  #rd-puducherry-cards-container,
+  #rd-other-state-cards-container {
+    overflow-x: visible !important;
+  }
+}
+
+@media (max-width: 1199px) {
+  #rd-puducherry-cards-container,
+  #rd-other-state-cards-container {
+    overflow-x: auto !important;
+  }
+}
+
+/* Tighter section block spacing */
+#rd-candidates-list-view .rd-section-block {
+  margin-bottom: 20px !important;
+}

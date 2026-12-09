@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Supervisor Dashboard - PTU PhD Portal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f8faff;
+      color: #1e293b;
+    }
+
+    .header {
+      background-color: #004aad;
+      color: white;
+      text-align: center;
+      padding: 25px 10px;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .ptu-logo {
+      width: 90px;
+      display: block;
+      margin: 0 auto 8px;
+    }
+
+    .logout-mini {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background-color: white;
+      color: #004aad;
+      border: 1px solid #004aad;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+      transition: 0.2s;
+    }
+
+    .logout-mini:hover {
+      background-color: #004aad;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .supervisor-info {
+      background-color: #f0f4ff;
+      padding: 15px 30px;
+      border-bottom: 2px solid #d1d5db;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .info-label {
+      font-weight: 600;
+      color: #004aad;
+    }
+
+    .info-value {
+      color: #333;
+    }
+
+    .content {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 50px 20px;
+      min-height: calc(100vh - 280px);
+    }
+
+    .card {
+      width: 320px;
+      height: 260px;
+      background: white;
+      border-radius: 18px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      text-align: center;
+      padding: 30px 20px;
+      border-top: 6px solid #004aad;
+      transition: 0.4s;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+    }
+
+    .card h3 {
+      color: #004aad;
+      margin-top: 0;
+      margin-bottom: 15px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #64748b;
+      margin: 15px 0;
+      height: 40px;
+    }
+
+    .btn {
+      background-color: #004aad;
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background-color: #1e56d8;
+      transform: scale(1.05);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background-color: #fefeff;
+      margin: 3% auto;
+      padding: 25px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 1200px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .close:hover,
+    .close:focus {
+      color: #004aad;
+    }
+
+    .modal h2 {
+      color: #004aad;
+      margin-top: 0;
+      border-bottom: 2px solid #004aad;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+
+    .scholars-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .scholars-table thead {
+      background-color: #004aad;
+      color: white;
+    }
+
+    .scholars-table th,
+    .scholars-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .scholars-table tbody tr:hover {
+      background-color: #f0f4ff;
+    }
+
+    .scholars-table tbody tr:nth-child(even) {
+      background-color: #f8faff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #94a3b8;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+
+    .info-box {
+      background-color: #f0f9ff;
+      border-left: 4px solid #004aad;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+      color: #1e293b;
+    }
+
+    .action-btn {
+      background-color: #10b981;
+      color: white;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: #059669;
+    }
+
+    .rac-status-box {
+      width: 18px;
+      height: 18px;
+      margin: 0 auto;
+      accent-color: #047857;
+      cursor: default;
+    }
+
+    .action-btn.view {
+      background-color: #004aad;
+    }
+
+    .action-btn.view:hover {
+      background-color: #1e56d8;
+    }
+
+    .scholar-card-detail {
+      background-color: white;
+      border: 2px solid #004aad;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .scholar-card-detail h3 {
+      color: #004aad;
+      margin-bottom: 15px;
+      font-size: 18px;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 10px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .profile-field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-field label {
+      font-weight: 600;
+      color: #004aad;
+      font-size: 12px;
+      margin-bottom: 3px;
+    }
+
+    .profile-field value {
+      color: #333;
+      font-size: 14px;
+      padding: 6px 0;
+    }
+
+    .documents-section {
+      margin-top: 20px;
+      background-color: #f8faff;
+      padding: 15px;
+      border-radius: 8px;
+    }
+
+    .documents-section h4 {
+      color: #004aad;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .document-item {
+      background-color: white;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-left: 3px solid #10b981;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .doc-info {
+      flex: 1;
+    }
+
+    .doc-name {
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .doc-date {
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .doc-size {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-active {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-inactive {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .back-btn {
+      background-color: #6b7280;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-bottom: 15px;
+    }
+
+    .back-btn:hover {
+      background-color: #4b5563;
+    }
+
+    /* Form Styles */
+    form {
+      margin-top: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      margin-bottom: 8px;
+      color: #004aad;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    select, input {
+      padding: 12px;
+      border: 2px solid #004aad;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      background-color: white;
+      color: #1e293b;
+      font-family: 'Segoe UI', sans-serif;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    select:hover, input:hover {
+      border-color: #1e56d8;
+      box-shadow: 0 0 8px rgba(0, 74, 173, 0.2);
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: #1e56d8;
+      box-shadow: 0 0 12px rgba(0, 74, 173, 0.3);
+    }
+
+    select option {
+      padding: 10px;
+      background-color: white;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>Supervisor Dashboard - PhD Portal</p>
+    <button class="logout-mini" onclick="goBackToRespectiveDashboard()" style="right:12px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to PhD Portal</button>
+  </div>
+
+  <div class="supervisor-info">
+    <div class="info-item">
+      <span class="info-label">Supervisor:</span>
+      <span class="info-value" id="supervisorName">Loading...</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Username:</span>
+      <span class="info-value" id="supervisorUser">Loading...</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Department:</span>
+      <span class="info-value" id="supervisorDept">Loading...</span>
+    </div>
+    <div class="info-item">
+      <span class="info-label">Your Scholars:</span>
+      <span class="info-value" id="scholarCount">0</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="card">
+      <h3>View My Scholars</h3>
+      <p>View all scholars assigned to you as guide with their profiles.</p>
+      <button class="btn" onclick="openMyScholarsModal()">View Scholars</button>
+    </div>
+
+    <div class="card">
+      <h3>Verify Coursework Results</h3>
+      <p>Review submitted results, forward approved coursework to your department scrutinizer, and view HOD-qualified scholars.</p>
+      <a class="btn" href="coursework_approval_dashboard.html">Open Review Queue</a>
+    </div>
+
+    <div class="card">
+      <h3>Department Notifications</h3>
+      <p>View coursework qualification alerts for your department and scholars.</p>
+      <a class="btn" href="notifications.html">View Notifications</a>
+    </div>
+        
+        <div class="card">
+          <h3>RAC1 Registration</h3>
+          <p>Register your RAC members and submit the proposal to the Research Director for review.</p>
+          <a class="btn" href="rac_registration.html">Open RAC Form</a>
+        </div>
+
+        <div class="card">
+          <h3>RAC1 Confirmation</h3>
+          <p>Submit the MOM and course details after the Research Director verifies the Associate Dean's RAC selections.</p>
+          <a class="btn" href="rac_confirmation.html">Open Confirmation Form</a>
+        </div>
+
+        <div class="card">
+          <h3>Digital Signature Approval</h3>
+          <p>Review RAC confirmation PDFs assigned to your department and upload your JPG signature in the approval order.</p>
+          <a class="btn" href="rac_signature_approval.html">Open Signature Approvals</a>
+        </div>
+  </div>
+
+  <!-- Suggest coursework Modal -->
+  <div id="suggestModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeSuggestModal()">&times;</span>
+      <h2>Step 7: Suggest Coursework</h2>
+      <div class="info-box">
+        🎓 Suggest 4 courses for your scholars. These will be reviewed in the DC Meeting.
+      </div>
+      <form onsubmit="submitSuggestion(); return false;">
+        <div class="form-group">
+          <label for="suggestScholarSelect"><strong>Select Scholar:</strong></label>
+          <select id="suggestScholarSelect" required onchange="displayScholarDetails()">
+            <option value="">Loading scholars...</option>
+          </select>
+        </div>
+        
+        <!-- Scholar Details Display -->
+        <div id="scholarDetailsDisplay" style="display:none; background:#f0f7ff; border:2px solid #004aad; padding:15px; border-radius:8px; margin:15px 0;">
+          <h4 style="color:#004aad; margin-bottom:15px; font-size:1.1rem;">📋 Scholar Details (From Step 1)</h4>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:15px;">
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">👤 Name</strong>
+              <p id="displayScholarName" style="margin:5px 0 0 0; font-size:0.95rem; font-weight:bold;"></p>
+            </div>
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">🎟️ Reg No</strong>
+              <p id="displayScholarRegNo" style="margin:5px 0 0 0; font-size:0.95rem; font-weight:bold;"></p>
+            </div>
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">🏢 Department</strong>
+              <p id="displayScholarDept" style="margin:5px 0 0 0; font-size:0.95rem; font-weight:bold; color:#0066cc;"></p>
+            </div>
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">👤 Username</strong>
+              <p id="displayScholarUsername" style="margin:5px 0 0 0; font-size:0.95rem;"></p>
+            </div>
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">📚 Programme</strong>
+              <p id="displayScholarProgramme" style="margin:5px 0 0 0; font-size:0.95rem;"></p>
+            </div>
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">🎯 Research Title</strong>
+              <p id="displayScholarResearchTitle" style="margin:5px 0 0 0; font-size:0.95rem; font-style:italic;"></p>
+            </div>
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">📖 Broad Area</strong>
+              <p id="displayScholarBroadArea" style="margin:5px 0 0 0; font-size:0.95rem;"></p>
+            </div>
+            <div>
+              <strong style="color:#004aad; font-size:0.9rem;">📊 Interview Average</strong>
+              <p id="displayScholarAverageMarks" style="margin:5px 0 0 0; font-size:1.2rem; font-weight:bold; color:#28a745;"></p>
+            </div>
+          </div>
+        </div>
+        
+        <div style="margin-top:20px;">
+          <h4 style="color:#004aad; margin-bottom:15px;">📚 Select 4 Courses for Department</h4>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            
+            <div class="form-group">
+              <label for="suggestCourse1"><strong>Course 1</strong></label>
+              <select id="suggestCourse1" required>
+                <option value="">Select Course</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="suggestCourse2"><strong>Course 2</strong></label>
+              <select id="suggestCourse2" required>
+                <option value="">Select Course</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="suggestCourse3"><strong>Course 3</strong></label>
+              <select id="suggestCourse3" required>
+                <option value="">Select Course</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="suggestCourse4"><strong>Course 4</strong></label>
+              <select id="suggestCourse4" required>
+                <option value="">Select Course</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <div style="margin-top:20px; text-align: center;">
+          <button type="submit" class="btn btn-primary" style="background:#004aad; color:white; padding:12px 30px; border:none; border-radius:6px; cursor:pointer; font-weight:bold; margin-right:10px;">✓ Submit Suggestion</button>
+          <button type="button" class="btn btn-secondary" style="background:#666; color:white; padding:12px 30px; border:none; border-radius:6px; cursor:pointer; font-weight:bold;" onclick="closeSuggestModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- My Scholars Modal -->
+  <div id="myScholarsModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeMyScholarsModal()">&times;</span>
+      <h2>Scholars Assigned to You</h2>
+      <div class="info-box">
+        📚 Enter a listed faculty PTU email ID to find matching scholars among the completed RAC assignments created by your signed-in supervisor account.
+      </div>
+      <div style="margin:18px 0 12px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <label for="facultySelection" style="font-weight:700; color:#004aad; margin:0;">Faculty PTU Email ID</label>
+        <input id="facultySelection" type="email" list="facultyIdOptions" autocomplete="email"
+          placeholder="Enter faculty email ID, e.g. name@ptuniv.edu.in"
+          style="min-width:300px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px;">
+        <datalist id="facultyIdOptions"></datalist>
+        <button class="btn" type="button" onclick="renderFacultyScholarAssignments()">View Assigned Scholars</button>
+        <span id="facultyAssignmentMessage" role="status"></span>
+      </div>
+      <div id="facultyScholarsContainer" style="margin-top:12px; display:none;">
+        <table class="scholars-table" style="width:100%;">
+          <thead>
+            <tr>
+              <th>Faculty PTU Email ID</th>
+              <th>Scholar Name</th>
+              <th>Department</th>
+              <th>RAC Type</th>
+              <th>Research Area</th>
+              <th>RAC1</th>
+              <th>RAC2</th>
+              <th>RAC3</th>
+              <th>RAC4</th>
+              <th>RAC5</th>
+              <th>RAC6</th>
+            </tr>
+          </thead>
+          <tbody id="facultyScholarsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Scholar Detail Modal -->
+  <div id="scholarDetailModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeScholarDetailModal()">&times;</span>
+      <button class="back-btn" onclick="closeScholarDetailModal(); openMyScholarsModal();">← Back to Scholars</button>
+      <div id="scholarDetailContent">Loading...</div>
+    </div>
+  </div>
+
+  <!-- Documents Modal -->
+  <div id="documentsModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeDocumentsModal()">&times;</span>
+      <h2>Documents from Your Scholars</h2>
+      <div class="info-box">
+        📄 All documents uploaded by scholars assigned to you as guide.
+      </div>
+      <table class="scholars-table">
+        <thead>
+          <tr>
+            <th>Scholar Name</th>
+            <th>Document Name</th>
+            <th>Type</th>
+            <th>Size</th>
+            <th>Uploaded Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="documentsTableBody">
+          <tr>
+            <td colspan="6" class="empty-state">
+              <div class="empty-state-icon">📋</div>
+              Loading documents...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Department Scholars Modal -->
+  <div id="deptScholarsModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeDeptScholarsModal()">&times;</span>
+      <h2>All Scholars in Your Department</h2>
+      <div class="info-box">
+        🏢 All PhD scholars in your department (from all guides).
+      </div>
+      <table class="scholars-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Registration No.</th>
+            <th>Programme</th>
+            <th>Assigned Guide</th>
+            <th>Research Topic</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="deptScholarsTableBody">
+          <tr>
+            <td colspan="6" class="empty-state">
+              <div class="empty-state-icon">🏫</div>
+              Loading department scholars...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const BASE_URL = '/api';
+    let supervisorUsername = localStorage.getItem('username');
+    let supervisorData = null;
+    let myScholars = [];
+    let deptScholars = [];
+    let facultyIdentifiers = [];
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[character]));
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', initialize);
+
+    async function initialize() {
+      try {
+        const storedRole = localStorage.getItem('role');
+        if (!supervisorUsername || storedRole !== 'supervisor') {
+          console.warn('Unauthorized access attempt:', { username: supervisorUsername, role: storedRole });
+          alert('You are not authorized to access the Supervisor dashboard. Please log in as a supervisor.');
+          localStorage.removeItem('username');
+          localStorage.removeItem('role');
+          window.location.href = '../index.html';
+          return;
+        }
+        
+        document.getElementById('supervisorUser').textContent = supervisorUsername;
+        
+        // Get supervisor info
+        const response = await fetch(`${BASE_URL}/supervisor/verify/${supervisorUsername}`);
+        if (!response.ok) throw new Error('Failed to load supervisor info');
+        
+        supervisorData = await response.json();
+        document.getElementById('supervisorName').textContent = supervisorData.full_name || supervisorUsername;
+        document.getElementById('supervisorDept').textContent = supervisorData.department || 'N/A';
+        
+        // Load my scholars
+        await loadMyScholars();
+        if (new URLSearchParams(window.location.search).get('openMyScholars') === '1') {
+          openMyScholarsModal();
+          window.history.replaceState({}, document.title, 'supervisor_dashboard.html');
+        }
+      } catch (error) {
+        console.error('Init error:', error);
+        alert('Error initializing page: ' + error.message);
+      }
+    }
+
+    async function loadMyScholars() {
+      try {
+        const response = await fetch(`${BASE_URL}/supervisor/${supervisorUsername}/scholars`);
+        if (!response.ok) throw new Error('Failed to load scholars');
+        
+        myScholars = await response.json();
+        document.getElementById('scholarCount').textContent = myScholars.length;
+        populateFacultyDropdown();
+      } catch (error) {
+        console.error('Error loading scholars:', error);
+      }
+    }
+
+    async function populateFacultyDropdown() {
+      try {
+        const response = await fetch(`${BASE_URL}/supervisor/rac/options/${encodeURIComponent(supervisorUsername)}`);
+        if (!response.ok) throw new Error('Could not load faculty list');
+        const options = await response.json();
+        const facultySelect = document.getElementById('facultySelection');
+        if (!facultySelect) return;
+        const facultyIds = document.getElementById('facultyIdOptions');
+        facultyIdentifiers = options.facultyIdentifiers || [];
+        const department = options.supervisor.department || 'your department';
+        document.querySelector('label[for="facultySelection"]').textContent = `${department} Faculty PTU Email ID`;
+        facultySelect.placeholder = `Choose an email ID from ${department}`;
+        facultyIds.replaceChildren(...facultyIdentifiers.map(faculty => {
+          const option = document.createElement('option');
+          option.value = faculty.email;
+          option.label = `${faculty.full_name} — ${faculty.department}`;
+          return option;
+        }));
+        facultySelect.onkeydown = event => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            renderFacultyScholarAssignments();
+          }
+        };
+        facultySelect.onchange = renderFacultyScholarAssignments;
+      } catch (error) {
+        console.error('Error loading faculty list:', error);
+      }
+    }
+
+    async function renderFacultyScholarAssignments() {
+      const container = document.getElementById('facultyScholarsContainer');
+      const tbody = document.getElementById('facultyScholarsTableBody');
+      const facultyEmail = document.getElementById('facultySelection').value.trim().toLowerCase();
+      const message = document.getElementById('facultyAssignmentMessage');
+      if (!container || !tbody) return;
+      if (!facultyEmail) {
+        container.style.display = 'none';
+        tbody.innerHTML = '';
+        message.textContent = 'Enter a PTU faculty email ID to view assigned scholars.';
+        return;
+      }
+
+      message.textContent = 'Loading assignments...';
+      try {
+        const url = `${BASE_URL}/supervisor/rac/assignments/${encodeURIComponent(supervisorUsername)}?faculty_email=${encodeURIComponent(facultyEmail)}`;
+        const response = await fetch(url);
+        const submissions = await response.json();
+        if (!response.ok) throw new Error(submissions.error || 'Could not load RAC assignments');
+        const faculty = facultyIdentifiers.find(item => item.email.toLowerCase() === facultyEmail);
+        if (!faculty) throw new Error('Enter a PTU faculty email ID from the available list.');
+        const matches = (submissions || []).map(item => ({
+          facultyEmail,
+          scholarName: item.scholar_name || 'N/A',
+          department: item.supervisor_department || 'N/A',
+          racType: item.rac_type || 'RAC Member',
+          researchArea: item.broad_area || 'N/A',
+          rac1Confirmed: Boolean(item.confirmation_submitted_at)
+        }));
+
+        if (!matches.length) {
+          tbody.innerHTML = `<tr><td colspan="11" class="empty-state">No completed RAC assignments found for ${escapeHtml(facultyEmail)}.</td></tr>`;
+          message.textContent = '';
+          container.style.display = 'block';
+          return;
+        }
+
+        tbody.innerHTML = matches.map(row => `
+          <tr>
+            <td><strong>${escapeHtml(row.facultyEmail)}</strong></td>
+            <td>${escapeHtml(row.scholarName)}</td>
+            <td>${escapeHtml(row.department)}</td>
+            <td>${escapeHtml(row.racType)}</td>
+            <td>${escapeHtml(row.researchArea)}</td>
+            <td><input class="rac-status-box" type="checkbox" ${row.rac1Confirmed ? 'checked' : ''} disabled aria-label="RAC1 confirmation status"></td>
+            <td><input class="rac-status-box" type="checkbox" disabled aria-label="RAC2 confirmation status"></td>
+            <td><input class="rac-status-box" type="checkbox" disabled aria-label="RAC3 confirmation status"></td>
+            <td><input class="rac-status-box" type="checkbox" disabled aria-label="RAC4 confirmation status"></td>
+            <td><input class="rac-status-box" type="checkbox" disabled aria-label="RAC5 confirmation status"></td>
+            <td><input class="rac-status-box" type="checkbox" disabled aria-label="RAC6 confirmation status"></td>
+          </tr>
+        `).join('');
+        message.textContent = `${matches.length} assigned scholar(s) found for ${facultyEmail}.`;
+        container.style.display = 'block';
+      } catch (error) {
+        console.error('Error loading faculty scholar assignments:', error);
+        tbody.innerHTML = `<tr><td colspan="11" class="empty-state">${escapeHtml(error.message || 'Unable to load this faculty assignment.')}</td></tr>`;
+        message.textContent = '';
+        container.style.display = 'block';
+      }
+    }
+
+    // MY SCHOLARS MODAL
+    function openMyScholarsModal() {
+      document.getElementById('myScholarsModal').style.display = 'block';
+      const facultySelect = document.getElementById('facultySelection');
+      if (facultySelect && facultySelect.value) {
+        renderFacultyScholarAssignments();
+      }
+    }
+
+    function closeMyScholarsModal() {
+      document.getElementById('myScholarsModal').style.display = 'none';
+    }
+
+    function populateMyScholarsTable() {
+      const tbody = document.getElementById('myScholarsTableBody');
+      
+      if (myScholars.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><div class="empty-state-icon">👥</div>No scholars assigned to you yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = myScholars.map(scholar => `
+        <tr>
+          <td><strong>${scholar.full_name}</strong></td>
+          <td>${scholar.registration_number}</td>
+          <td>${scholar.department}</td>
+          <td>${scholar.programme}</td>
+          <td style="font-size: 12px;">${scholar.research_title}</td>
+          <td><span class="status-badge status-active">View</span></td>
+          <td>
+            <button class="action-btn view" onclick="viewScholarDetail('${scholar.username}')">View Card</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function viewScholarDetail(scholarUsername) {
+      try {
+        closeMyScholarsModal();
+        document.getElementById('scholarDetailModal').style.display = 'block';
+        document.getElementById('scholarDetailContent').innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div>Loading scholar details...</div>';
+
+        const response = await fetch(`${BASE_URL}/supervisor/${supervisorUsername}/view-scholar-card/${scholarUsername}`);
+        if (!response.ok) throw new Error('Failed to load scholar details');
+
+        const data = await response.json();
+        const scholar = data.scholar;
+        const docs = data.documents || [];
+
+        let html = `
+          <div class="scholar-card-detail">
+            <h3>${scholar.full_name} - Full Profile & Documents</h3>
+            <div class="profile-grid">
+              <div class="profile-field">
+                <label>Full Name</label>
+                <p>${scholar.full_name}</p>
+              </div>
+              <div class="profile-field">
+                <label>Registration Number</label>
+                <p>${scholar.registration_number}</p>
+              </div>
+              <div class="profile-field">
+                <label>Department</label>
+                <p>${scholar.department}</p>
+              </div>
+              <div class="profile-field">
+                <label>Programme</label>
+                <p>${scholar.programme}</p>
+              </div>
+              <div class="profile-field">
+                <label>Broad Area of Research</label>
+                <p>${scholar.broad_area}</p>
+              </div>
+              <div class="profile-field">
+                <label>Guide (Supervisor)</label>
+                <p>${scholar.guide_username}</p>
+              </div>
+              <div class="profile-field" style="grid-column: 1 / -1;">
+                <label>Research Title</label>
+                <p>${scholar.research_title}</p>
+              </div>
+            </div>
+
+            <div class="documents-section">
+              <h4>📄 Submitted Documents (${docs.length})</h4>
+              ${docs.length === 0 ? 
+                '<div class="empty-state" style="padding: 20px;">No documents submitted yet</div>' :
+                docs.map(doc => `
+                  <div class="document-item">
+                    <div class="doc-info">
+                      <div class="doc-name">📎 ${doc.document_name}</div>
+                      <div class="doc-date">Uploaded: ${new Date(doc.uploaded_at).toLocaleDateString()}</div>
+                      <div class="doc-size">Size: ${doc.file_size}</div>
+                    </div>
+                    <div class="btn-group">
+                      <a href="../${doc.document_path}" download class="action-btn view">Download</a>
+                    </div>
+                  </div>
+                `).join('')
+              }
+            </div>
+          </div>
+        `;
+
+        document.getElementById('scholarDetailContent').innerHTML = html;
+      } catch (error) {
+        console.error('Error loading scholar detail:', error);
+        document.getElementById('scholarDetailContent').innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div>${error.message}</div>`;
+      }
+    }
+
+    function closeScholarDetailModal() {
+      document.getElementById('scholarDetailModal').style.display = 'none';
+    }
+
+    // DOCUMENTS MODAL
+    function openDocumentsModal() {
+      document.getElementById('documentsModal').style.display = 'block';
+      populateDocumentsTable();
+    }
+
+    function closeDocumentsModal() {
+      document.getElementById('documentsModal').style.display = 'none';
+    }
+
+    async function populateDocumentsTable() {
+      try {
+        const response = await fetch(`${BASE_URL}/scholar/guide/${supervisorUsername}/documents`);
+        if (!response.ok) throw new Error('Failed to load documents');
+
+        const documents = await response.json();
+        const tbody = document.getElementById('documentsTableBody');
+
+        if (documents.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📋</div>No documents submitted yet</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = documents.map(doc => `
+          <tr>
+            <td><strong>${doc.scholar_username}</strong></td>
+            <td>${doc.document_name}</td>
+            <td>${doc.document_type || 'General'}</td>
+            <td>${doc.file_size}</td>
+            <td>${new Date(doc.uploaded_at).toLocaleDateString()}</td>
+            <td>
+              <a href="../${doc.document_path}" download class="action-btn view">Download</a>
+            </td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading documents:', error);
+        document.getElementById('documentsTableBody').innerHTML = `<tr><td colspan="6" class="empty-state">Error: ${error.message}</td></tr>`;
+      }
+    }
+
+    // DEPARTMENT SCHOLARS MODAL
+    function openDeptScholarsModal() {
+      document.getElementById('deptScholarsModal').style.display = 'block';
+      populateDeptScholarsTable();
+    }
+
+    function closeDeptScholarsModal() {
+      document.getElementById('deptScholarsModal').style.display = 'none';
+    }
+
+    async function populateDeptScholarsTable() {
+      try {
+        const department = supervisorData.department;
+        const response = await fetch(`${BASE_URL}/scholar/department/${department}/scholars`);
+        if (!response.ok) throw new Error('Failed to load department scholars');
+
+        const scholars = await response.json();
+        const tbody = document.getElementById('deptScholarsTableBody');
+
+        if (scholars.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">🏫</div>No scholars in ${department} department</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = scholars.map(scholar => `
+          <tr>
+            <td><strong>${scholar.full_name}</strong></td>
+            <td>${scholar.registration_number}</td>
+            <td>${scholar.programme}</td>
+            <td>${scholar.guide_username}</td>
+            <td style="font-size: 12px;">${scholar.research_title}</td>
+            <td style="text-align: center;">
+              ${scholar.guide_username === supervisorUsername ? 
+                '<span class="status-badge status-active">Your Scholar</span>' :
+                '<span class="status-badge status-inactive">Other Guide</span>'
+              }
+            </td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        console.error('Error loading department scholars:', error);
+        document.getElementById('deptScholarsTableBody').innerHTML = `<tr><td colspan="6" class="empty-state">Error: ${error.message}</td></tr>`;
+      }
+    }
+
+    // SUGGEST COURSEWORK (STEP 7)
+    function openSuggestModal() {
+      document.getElementById('suggestModal').style.display = 'block';
+      loadSuggestList();
+    }
+
+    function closeSuggestModal() {
+      document.getElementById('suggestModal').style.display = 'none';
+    }
+
+    async function loadSuggestList() {
+      const listDiv = document.getElementById('suggest-list');
+      listDiv.innerHTML = '<p class="empty-state">Loading scholars...</p>';
+      
+      try {
+          // First fetch available courses with fallback
+          let availableCourses = [];
+          try {
+              const coursesRes = await fetch(`${BASE_URL}/supervisor/available-courses`);
+              if (coursesRes.ok) {
+                  availableCourses = await coursesRes.json();
+              } else {
+                  console.warn('Available courses endpoint not responding, using default courses');
+              }
+          } catch (e) {
+              console.warn('Error fetching available courses:', e);
+          }
+          
+          // Fallback to hardcoded courses if API fails
+          if (availableCourses.length === 0) {
+              availableCourses = [
+                  'CS101 - Real Time Systems',
+                  'CS102 - Machine Learning',
+                  'CS103 - Deep Learning',
+                  'CS104 - Data Science',
+                  'CS105 - Artificial Intelligence',
+                  'CS106 - Computer Networks',
+                  'CS107 - Database Systems',
+                  'CS108 - Software Engineering',
+                  'CS109 - Cyber Security',
+                  'CS110 - Cloud Computing'
+              ];
+              console.log('Using default courses');
+          }
+          
+          // Fetch scholars for this supervisor
+          const res = await fetch(`${BASE_URL}/supervisor/${supervisorUsername}/scholars`);
+          if (!res.ok) {
+              throw new Error(`Failed to fetch scholars: ${res.statusText}`);
+          }
+          const scholars = await res.json();
+          console.log('Scholars fetched:', scholars);
+          
+          if (!Array.isArray(scholars)) {
+              throw new Error('Invalid scholars data format');
+          }
+          
+          // Filter for scholars who haven't had coursework assigned yet (show all for now)
+          const pending = scholars.filter(s => s && s.username);
+          
+          if (pending.length === 0) {
+              listDiv.innerHTML = '<p class="empty-state">✓ No scholars assigned to you.</p>';
+              return;
+          }
+
+          // Generate course options HTML
+          const courseOptions = availableCourses.map(course => `<option value="${course}">${course}</option>`).join('');
+
+          const html = pending.map(scholar => {
+              const avgMarks = scholar.average_marks ? parseFloat(scholar.average_marks).toFixed(2) : 'N/A';
+              return `
+              <div class="scholar-card-detail" style="background:#f9fafb; border:2px solid #004aad; padding:20px; border-radius:8px; margin-bottom:25px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+                  <div style="border-bottom:3px solid #004aad; padding-bottom:12px; margin-bottom:15px; display:flex; justify-content:space-between; align-items:center;">
+                      <div>
+                          <h3 style="margin:0 0 5px 0; color:#004aad; font-size:1.2rem;">${scholar.full_name}</h3>
+                          <p style="margin:0; font-size:0.9rem; color:#666;">📋 Reg. No: <strong>${scholar.registration_number}</strong></p>
+                      </div>
+                      <div style="text-align:right; background:#004aad; color:white; padding:10px 15px; border-radius:6px;">
+                          <p style="margin:0; font-size:0.85rem;">Interview Average</p>
+                          <p style="margin:5px 0 0 0; font-size:1.5rem; font-weight:bold;">${avgMarks}</p>
+                      </div>
+                  </div>
+                  
+                  <div class="profile-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:20px;">
+                      <div class="profile-field" style="background:white; padding:10px; border-radius:6px; border-left:4px solid #004aad;">
+                          <label style="font-weight:600; color:#004aad; font-size:0.9rem;">🎯 Research Title</label>
+                          <p style="margin:5px 0 0 0; color:#333; font-size:0.95rem;">${scholar.research_title || 'N/A'}</p>
+                      </div>
+                      <div class="profile-field" style="background:white; padding:10px; border-radius:6px; border-left:4px solid #004aad;">
+                          <label style="font-weight:600; color:#004aad; font-size:0.9rem;">🏢 Department</label>
+                          <p style="margin:5px 0 0 0; color:#333; font-size:0.95rem;">${scholar.department || 'N/A'}</p>
+                      </div>
+                      <div class="profile-field" style="background:white; padding:10px; border-radius:6px; border-left:4px solid #004aad;">
+                          <label style="font-weight:600; color:#004aad; font-size:0.9rem;">📚 Broad Area</label>
+                          <p style="margin:5px 0 0 0; color:#333; font-size:0.95rem;">${scholar.broad_area || 'N/A'}</p>
+                      </div>
+                      <div class="profile-field" style="background:white; padding:10px; border-radius:6px; border-left:4px solid #004aad;">
+                          <label style="font-weight:600; color:#004aad; font-size:0.9rem;">👤 Assigned To</label>
+                          <p style="margin:5px 0 0 0; color:#333; font-size:0.95rem;">${scholar.guide_username || 'N/A'}</p>
+                      </div>
+                  </div>
+                  
+                  <div class="documents-section" style="margin-top:20px; padding-top:20px; border-top:2px solid #e5e7eb; background:#ffffff; padding:20px; border-radius:6px;">
+                      <h4 style="margin:0 0 18px 0; color:#004aad; font-weight:700; font-size:1.05rem;">📝 Select 4 Courseworks</h4>
+                      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:15px; margin-bottom:20px;">
+                          <div>
+                              <label style="font-weight:700; font-size:0.9rem; color:#004aad; display:block; margin-bottom:8px; background:#e3f2fd; padding:6px 10px; border-radius:4px;">Course 1</label>
+                              <select id="s1_${scholar.username}" style="width:100%; padding:12px; border:2px solid #004aad; border-radius:6px; font-size:0.9rem; background:white; cursor:pointer; transition:0.3s;" required onchange="this.style.borderColor='#0066cc'">
+                                  <option value="" style="color:#999;">-- Select Course --</option>
+                                  ${courseOptions}
+                              </select>
+                          </div>
+                          <div>
+                              <label style="font-weight:700; font-size:0.9rem; color:#004aad; display:block; margin-bottom:8px; background:#e3f2fd; padding:6px 10px; border-radius:4px;">Course 2</label>
+                              <select id="s2_${scholar.username}" style="width:100%; padding:12px; border:2px solid #004aad; border-radius:6px; font-size:0.9rem; background:white; cursor:pointer; transition:0.3s;" required onchange="this.style.borderColor='#0066cc'">
+                                  <option value="" style="color:#999;">-- Select Course --</option>
+                                  ${courseOptions}
+                              </select>
+                          </div>
+                          <div>
+                              <label style="font-weight:700; font-size:0.9rem; color:#004aad; display:block; margin-bottom:8px; background:#e3f2fd; padding:6px 10px; border-radius:4px;">Course 3</label>
+                              <select id="s3_${scholar.username}" style="width:100%; padding:12px; border:2px solid #004aad; border-radius:6px; font-size:0.9rem; background:white; cursor:pointer; transition:0.3s;" required onchange="this.style.borderColor='#0066cc'">
+                                  <option value="" style="color:#999;">-- Select Course --</option>
+                                  ${courseOptions}
+                              </select>
+                          </div>
+                          <div>
+                              <label style="font-weight:700; font-size:0.9rem; color:#004aad; display:block; margin-bottom:8px; background:#e3f2fd; padding:6px 10px; border-radius:4px;">Course 4</label>
+                              <select id="s4_${scholar.username}" style="width:100%; padding:12px; border:2px solid #004aad; border-radius:6px; font-size:0.9rem; background:white; cursor:pointer; transition:0.3s;" required onchange="this.style.borderColor='#0066cc'">
+                                  <option value="" style="color:#999;">-- Select Course --</option>
+                                  ${courseOptions}
+                              </select>
+                          </div>
+                      </div>
+                      <button class="btn" style="margin-top:15px; width:100%; padding:14px 20px; background:#004aad; color:white; border:none; border-radius:6px; font-weight:700; font-size:1rem; cursor:pointer; transition:0.3s; box-shadow:0 2px 6px rgba(0,74,173,0.2);" onclick="submitSuggestion('${scholar.username}')" onmouseover="this.style.background='#1e56d8'; this.style.boxShadow='0 4px 12px rgba(0,74,173,0.4)';" onmouseout="this.style.background='#004aad'; this.style.boxShadow='0 2px 6px rgba(0,74,173,0.2)';">✓ Submit Suggestions for This Scholar</button>
+                  </div>
+              </div>
+              `;
+          }).join('');
+          
+          listDiv.innerHTML = html;
+      } catch (err) {
+          console.error('Error in loadSuggestList:', err);
+          listDiv.innerHTML = '<p class="empty-state" style="color:red; padding:20px; background:#ffebee; border:2px solid #c62828; border-radius:6px;">❌ Error loading scholars: ' + err.message + '<br/><small style="margin-top:10px; display:block;">Please make sure the backend server is running and try again.</small></p>';
+      }
+    }
+
+    async function submitSuggestion(username) {
+        const courses = [
+            document.getElementById(`s1_${username}`).value,
+            document.getElementById(`s2_${username}`).value,
+            document.getElementById(`s3_${username}`).value,
+            document.getElementById(`s4_${username}`).value
+        ];
+
+        try {
+            const res = await fetch(`${BASE_URL}/supervisor/suggest-courses`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, courses })
+            });
+
+            if (res.ok) {
+                alert('Coursework suggested! Ready for DC finalization.');
+                loadSuggestList();
+            } else {
+                alert('Error submitting suggestions');
+            }
+        } catch (err) {
+            alert('Server error');
+        }
+    }
+
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+
+    function logout() {
+      goBackToResearchDirector();
+    }
+
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome Scholar - PTU PhD Portal</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, #f8fbff 100%);
+      color: #102a43;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, #004aad 0%, #206bff 100%);
+      color: white;
+      text-align: center;
+      padding: 32px 18px;
+      position: relative;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .header h1 {
+      margin: 12px 0 4px;
+      font-size: 2rem;
+      letter-spacing: 0.8px;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 1rem;
+      opacity: 0.88;
+    }
+
+    /* ===== PTU LOGO ===== */
+    .ptu-logo {
+      width: 90px;
+      height: auto;
+      display: block;
+      margin: 0 auto 12px auto;
+    }
+
+    /* ===== SMALL LOGOUT BUTTON ===== */
+    .logout-mini {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background-color: white;
+      color: #004aad;
+      border: 1px solid #004aad;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      transition: all 0.25s ease;
+    }
+
+    .logout-mini:hover {
+      background-color: #ffffff;
+      color: #004aad;
+      transform: translateY(-1px);
+    }
+
+    /* ===== CONTENT AREA ===== */
+    .content {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      padding: 42px 24px 64px;
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: stretch;
+    }
+
+    .card {
+      min-height: 220px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+      border-radius: 24px;
+      box-shadow: 0 14px 40px rgba(16, 42, 67, 0.12);
+      text-align: center;
+      padding: 28px 24px;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      border-top: 5px solid #2563eb;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 45px rgba(16, 42, 67, 0.18);
+    }
+
+    .card h3 {
+      color: #0f172a;
+      margin-bottom: 12px;
+      font-size: 1.15rem;
+    }
+
+    .card p {
+      color: #475569;
+      font-size: 0.96rem;
+      line-height: 1.6;
+      margin: 0 0 24px;
+      min-height: 72px;
+    }
+
+    .btn {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn:hover {
+      background-color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        padding: 24px 12px;
+      }
+
+      .header h1 {
+        font-size: 1.7rem;
+      }
+
+      .content {
+        padding: 28px 16px 48px;
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 641px) and (max-width: 960px) {
+      .content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>PhD Qualifying Exam Confirmation Portal</p>
+
+    <!-- Small Back to Portal Button -->
+    <button class="logout-mini" onclick="goBackToRespectiveDashboard()" style="right:12px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to Portal</button>
+  </div>
+
+  <!-- ===== PROGRESS INDICATOR ===== -->
+  <div style="max-width: 1200px; margin: 20px auto; padding: 0 24px;">
+    <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+        <h4 style="margin-top:0; color:#004aad;">Ph.D. Qualification Progress</h4>
+        <div id="progress-bar-container" style="display: flex; justify-content: space-between; position: relative; margin-top:20px;">
+            <div style="position: absolute; top: 15px; left: 0; right: 0; height: 2px; background: #e2e8f0; z-index: 0;"></div>
+            <div id="progress-line" style="position: absolute; top: 15px; left: 0; width: 0%; height: 2px; background: #004aad; z-index: 1; transition: width 0.5s ease;"></div>
+            
+            <div class="step-dot" data-step="1" title="Scholar: Document Upload" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">1</div>
+            </div>
+            <div class="step-dot" data-step="2" title="QEC: Scrutiny" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">2</div>
+            </div>
+            <div class="step-dot" data-step="3" title="Committee: Interview" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">3</div>
+            </div>
+            <div class="step-dot" data-step="4" title="System: Validation Complete" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">4</div>
+            </div>
+            <div class="step-dot" data-step="5" title="Admin: DC Schedule" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">5</div>
+            </div>
+            <div class="step-dot" data-step="6" title="Scholar: View Date" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">6</div>
+            </div>
+            <div class="step-dot" data-step="7" title="Supervisor: Suggestion" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">7</div>
+            </div>
+            <div class="step-dot" data-step="8" title="Committee: DC Meeting" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">8</div>
+            </div>
+            <div class="step-dot" data-step="9" title="Committee: Finalization" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">9</div>
+            </div>
+            <div class="step-dot" data-step="10" title="Admin: Final Approval" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">10</div>
+            </div>
+            <div class="step-dot" data-step="11" title="Scholar: Result Upload" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">11</div>
+            </div>
+            <div class="step-dot" data-step="12" title="System: Qualification Complete" style="z-index: 2; text-align: center; width: 25px;">
+                <div style="width: 25px; height: 25px; border-radius: 50%; background: #e2e8f0; margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; border: 2px solid #fff;">12</div>
+            </div>
+        </div>
+
+    </div>
+  </div>
+
+  <!-- ===== CONTENT ===== -->
+  <div class="content">
+
+    <div class="card" id="step1-card">
+      <h3>1. Document Upload</h3>
+      <p>Review your supervisor-confirmed scholar details, RAC meeting PDF, and coursework, then submit them for scrutiny.</p>
+      <p id="directorApprovalNotice" role="status" style="font-weight:700;color:#92400e">Checking Research Director approval...</p>
+      <button class="btn scholar-write-action" onclick="window.location.href='./upload_initial_docs.html'">Upload Documents</button>
+    </div>
+
+    <div class="card" id="scholar-details-card">
+      <h3>Scholar Details</h3>
+      <p>Select Paid for fees, then enter marks and examination years for your four RAC-assigned courses. Track supervisor, department scrutinizer, and HOD verification.</p>
+      <p id="scholarDetailsGateNotice" role="status" style="font-weight:700;color:#92400e">Complete course registration and examination process to enable Scholar Details.</p>
+      <button class="btn scholar-write-action" id="scholarDetailsButton" onclick="window.location.href='./scholar_details.html'" disabled>Scholar Details</button>
+    </div>
+
+    <div class="card" id="step11-card" style="opacity: 0.5;">
+      <h3>11. Coursework Results</h3>
+      <p>Continue to Scholar Details to submit fee-confirmed results through supervisor, department scrutinizer, and HOD review.</p>
+      <button class="btn scholar-write-action" id="btn-final-upload" onclick="goToUpload()" disabled>Upload Scores</button>
+    </div>
+
+    <div class="card">
+      <h3>Qualifying Exam Status</h3>
+      <p id="statusDetails">Loading status...</p>
+      <div style="margin-top:12px">
+        <button class="btn" onclick="goToStatus()">View Status</button>
+      </div>
+    </div>
+
+    <div class="card" id="assigned-coursework-card" style="display:none;">
+      <h3>Assigned Coursework</h3>
+      <div id="assigned-list" style="text-align:left; font-size: 0.9rem;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Notifications</h3>
+      <p id="courseworkQualificationNotice" role="status">Stay updated with announcements and important alerts.</p>
+      <button class="btn" onclick="goToNotifications()">View Alerts</button>
+    </div>
+
+    <!-- Add Course Registration Card -->
+    <div class="card" id="course-registration-card">
+      <h3>Course Registration</h3>
+      <p>Register your coursework details for the semester.</p>
+      <a href="course_registration.html" class="btn scholar-write-action" id="courseRegistrationLink">Go to Course Registration</a>
+    </div>
+
+  </div>
+
+
+  <script src="../js/scholar.js"></script>
+
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

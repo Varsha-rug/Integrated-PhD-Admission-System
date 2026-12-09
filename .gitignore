@@ -1,0 +1,51 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+# Database backup files
+*.bak
+# Applicant and uploaded documents
+**/uploads/
+**/exports/
+**/admission_forms/
+**/shortlisted_pdfs/
+**/sent_emails/
+
+# Databases and application data
+*.db
+**/offline_cache/
+
+# Generated and diagnostic files
+**/dist/
+**/diag_result.json
+**/dep_trace.txt
+**/test*.pdf
+**/keys/
+
+**/consolidated_sheets/
+**/sample_signature.jpg
+
+**/backup/
+**/sample_documents/
+
+MP/server/sample_hall_ticket.pdf
+PTU PHD QUALIFICATION New/PTU PHD QUALIFICATION PROCESS/6142940841727691853.jpg
+PTU PHD QUALIFICATION New/PTU PHD QUALIFICATION PROCESS/consolidated assessment sheet.jpeg
+PTU PHD QUALIFICATION New/PTU PHD QUALIFICATION PROCESS/eligiblescholarlist.jpeg
+PTU PHD QUALIFICATION New/PTU PHD QUALIFICATION PROCESS/rac1 form.jpeg

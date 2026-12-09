@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTU PhD Qualifying Exam — Single Sign-On</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .sso-card {
+            max-width: 500px;
+            margin: 60px auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 35px 30px;
+            text-align: center;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1e3a8a;
+            border-radius: 50%;
+            width: 46px;
+            height: 46px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .sso-title {
+            color: #1e3a8a;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .sso-subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        .sso-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #f87171;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            margin-top: 15px;
+            text-align: left;
+        }
+        .sso-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 22px;
+            background: #1e3a8a;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img src="images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+        <h1>Puducherry Technological University</h1>
+        <p>PhD Qualifying Examination & Scholar Management Portal</p>
+    </div>
+
+    <div class="content">
+        <div class="sso-card">
+            <h2 class="sso-title">Authenticating Session...</h2>
+            <p class="sso-subtitle">Verifying Single Sign-On credentials from Unified Ph.D. Portal</p>
+            
+            <div id="sso-spinner" class="spinner"></div>
+            
+            <div id="sso-status" style="font-size: 14px; color: #334155;">Connecting to your authorized dashboard...</div>
+            
+            <div id="sso-error-box" class="sso-error" style="display: none;">
+                <strong>Authentication Error:</strong>
+                <p id="sso-error-text" style="margin: 5px 0 0 0;"></p>
+                <a href="index.html" class="sso-btn">Return to Manual Login</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function completeSso() {
+            const statusEl = document.getElementById('sso-status');
+            const spinnerEl = document.getElementById('sso-spinner');
+            const errorBox = document.getElementById('sso-error-box');
+            const errorText = document.getElementById('sso-error-text');
+
+            try {
+                // Extract authorization code from hash fragment or query parameter
+                let code = '';
+                if (window.location.hash) {
+                    const hash = window.location.hash.substring(1);
+                    const params = new URLSearchParams(hash);
+                    code = params.get('code');
+                }
+                if (!code && window.location.search) {
+                    const params = new URLSearchParams(window.location.search);
+                    code = params.get('code');
+                }
+
+                if (!code) {
+                    throw new Error('Authorization code missing in SSO request. Please launch from the Unified Ph.D. portal.');
+                }
+
+                statusEl.textContent = 'Verifying cryptographic security token...';
+
+                const response = await fetch('/api/auth/sso-exchange', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: code })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Single Sign-On authentication exchange failed.');
+                }
+
+                statusEl.textContent = 'Welcome, ' + (data.full_name || data.username) + '! Redirecting to dashboard...';
+
+                // Set local session credentials
+                localStorage.setItem('username', data.username);
+                localStorage.setItem('role', data.role);
+                localStorage.setItem('user', JSON.stringify(data));
+
+                // Clear hash fragment to prevent token lingering in browser history
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, document.title, window.location.pathname);
+                }
+
+                // Redirect to authorized role dashboard immediately without delay
+                const targetDashboard = data.dashboard || 'dashboards/scholar_dashboard.html';
+                window.location.replace(targetDashboard);
+
+            } catch (err) {
+                console.error('SSO Failure:', err);
+                spinnerEl.style.display = 'none';
+                statusEl.style.display = 'none';
+                errorBox.style.display = 'block';
+                errorText.textContent = err.message || 'An unexpected error occurred during SSO authentication.';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', completeSso);
+    </script>
+</body>
+</html>

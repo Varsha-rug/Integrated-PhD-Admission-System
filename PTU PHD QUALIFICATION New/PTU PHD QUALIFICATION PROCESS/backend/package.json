@@ -1,0 +1,27 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "db.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node server.js",
+    "migrate:mongodb": "node scripts/migrate-sqlite-to-mongodb.js",
+    "sync:eligible-candidates": "node scripts/sync-eligible-candidates.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.4",
+    "express": "^5.2.1",
+    "mongodb": "^7.7.0",
+    "multer": "^1.4.4",
+    "nodemailer": "^8.0.1",
+    "pdf-lib": "^1.17.1",
+    "sqlite3": "^5.1.7"
+  }
+}

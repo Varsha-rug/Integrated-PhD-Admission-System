@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Consolidated Marks Sheet - PTU PhD Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background-color: #f8faff; color: #1e293b; }
+    .header {
+      background-color: #6b21a8;
+      color: white;
+      text-align: center;
+      padding: 25px 10px;
+      position: relative;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    .ptu-logo { width: 90px; display: block; margin: 0 auto 8px; }
+    .logout-mini {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background-color: white;
+      color: #6b21a8;
+      border: 1px solid #6b21a8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      transition: 0.2s;
+    }
+    .logout-mini:hover { background-color: #6b21a8; color: white; transform: scale(1.05); }
+    .content { padding: 30px 20px; max-width: 1600px; margin: 0 auto; }
+    .header-title { font-size: 24px; color: #6b21a8; margin-bottom: 20px; font-weight: 600; }
+    .info-box {
+      background: #f3e8ff;
+      border-left: 4px solid #6b21a8;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .consolidated-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    .consolidated-table th {
+      background: #6b21a8;
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    .consolidated-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .consolidated-table tbody tr:hover {
+      background-color: #f3e8ff;
+    }
+    .marks-cell {
+      text-align: center;
+      font-weight: 600;
+      background-color: #fef3c7;
+    }
+    .marks-cell.filled {
+      background-color: #dcfce7;
+      color: #166534;
+    }
+    .average-marks {
+      font-weight: 700;
+      color: #6b21a8;
+      background-color: #f3e8ff;
+    }
+    .loading { text-align: center; padding: 20px; color: #666; }
+    .error { color: #dc2626; background: #fee2e2; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    .success { color: #166534; background: #dcfce7; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+    .no-data { text-align: center; padding: 40px; font-size: 16px; color: #666; }
+    .table-container { overflow-x: auto; border-radius: 8px; }
+    .export-btn {
+      background-color: #6b21a8;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      transition: 0.2s;
+    }
+    .export-btn:hover { background-color: #5b1da8; transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo" class="ptu-logo">
+    <h1>Puducherry Technological University</h1>
+    <p>Internal Expert Marks — Department Consolidated Sheet</p>
+    <button class="logout-mini" onclick="window.location.href='./qec_scrutinizer-dashboard.html'" style="right:12px;width:auto;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;background:#1e3a8a;color:#fff;border:none;">← Back to Scrutinizer Dashboard</button>
+  </div>
+
+  <div class="content">
+    <div class="header-title">📊 Internal Expert Marks - Department View</div>
+    
+    <div id="messageBox"></div>
+
+    <div class="info-box">
+      <strong>Department QEC view:</strong> This sheet shows only Internal Expert 1 and Internal Expert 2 marks. Their average determines the scholar's interview status.
+    </div>
+
+    <button class="export-btn" onclick="exportToCSV()">📥 Export to CSV</button>
+
+    <div class="table-container">
+      <div id="consolidatedContainer">
+        <div class="loading">Loading consolidated marks...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "/api";
+    let consolidatedData = [];
+
+    async function init() {
+      loadConsolidatedMarks();
+    }
+
+    async function loadConsolidatedMarks() {
+      try {
+        const username = localStorage.getItem("username") || "";
+        const response = await fetch(
+          `${API_URL}/committee/consolidated-marks?username=${encodeURIComponent(username)}`
+        );
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Failed to load consolidated marks");
+
+        consolidatedData = result;
+
+        if (!consolidatedData || consolidatedData.length === 0) {
+          document.getElementById("consolidatedContainer").innerHTML = 
+            '<div class="no-data">No marks submitted yet.</div>';
+          return;
+        }
+
+        renderConsolidatedTable();
+      } catch (error) {
+        showMessage("Error loading marks: " + error.message, "error");
+        console.error(error);
+      }
+    }
+
+    function renderConsolidatedTable() {
+      const committees = [
+        { role: 'internal_expert_1', name: 'Internal Expert 1' },
+        { role: 'internal_expert_2', name: 'Internal Expert 2' }
+      ];
+
+      let html = `
+        <table class="consolidated-table">
+          <thead>
+            <tr>
+              <th style="width: 5%;">S.No</th>
+              <th style="width: 20%;">Scholar Name</th>
+              <th style="width: 12%;">Reg No</th>
+              <th style="width: 12%;">Department</th>
+      `;
+
+      // Add committee member columns
+      committees.forEach(c => {
+        html += `<th style="width: 10%; text-align: center;">${c.name}</th>`;
+      });
+
+      html += `
+              <th style="width: 10%; text-align: center; background: #f3e8ff;">Average Marks</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      consolidatedData.forEach((scholar, index) => {
+        const avgMarks = scholar.average_marks ?? '-';
+
+        html += `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${scholar.scholar_name || 'N/A'}</strong></td>
+            <td>${scholar.registration_no || 'N/A'}</td>
+            <td>${scholar.department || 'N/A'}</td>
+        `;
+
+        // Add marks from each committee member
+        committees.forEach(c => {
+          const marks = scholar.marks_by_role[c.role];
+          const marksValue = marks?.marks;
+          const hasMarks = marksValue !== null && marksValue !== undefined;
+          const cellClass = hasMarks ? 'marks-cell filled' : 'marks-cell';
+          const displayValue = hasMarks ? marksValue : '-';
+
+          html += `<td class="${cellClass}">${displayValue}</td>`;
+        });
+
+        html += `
+            <td class="average-marks">${avgMarks}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("consolidatedContainer").innerHTML = html;
+    }
+
+    function exportToCSV() {
+      if (!consolidatedData || consolidatedData.length === 0) {
+        alert('No data to export');
+        return;
+      }
+
+      const committees = [
+        { role: 'internal_expert_1', name: 'Internal Expert 1' },
+        { role: 'internal_expert_2', name: 'Internal Expert 2' }
+      ];
+
+      let csv = 'S.No,Scholar Name,Reg No,Department,' + 
+                committees.map(c => c.name).join(',') + 
+                ',Average Marks\n';
+
+      consolidatedData.forEach((scholar, index) => {
+        const avgMarks = scholar.average_marks ?? '-';
+        
+        const marksRow = committees.map(c => {
+          const marks = scholar.marks_by_role[c.role]?.marks;
+          return marks == null ? '-' : marks;
+        }).join(',');
+        
+        csv += `${index + 1},"${scholar.scholar_name}","${scholar.registration_no}","${scholar.department}",${marksRow},${avgMarks}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'consolidated_marks_' + new Date().toISOString().split('T')[0] + '.csv';
+      a.click();
+      window.URL.revokeObjectURL(url);
+    }
+
+    function showMessage(msg, type) {
+      const box = document.getElementById("messageBox");
+      box.className = type;
+      box.textContent = msg;
+      setTimeout(() => box.textContent = '', 4000);
+    }
+
+    function goBackToRespectiveDashboard() {
+      const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+    }
+
+    function logout() {
+      goBackToResearchDirector();
+    }
+
+    init();
+  </script>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

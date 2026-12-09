@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Coursework Qualification - PTU PhD Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f4f7fb; color: #172033; }
+    header { padding: 24px 18px; text-align: center; background: #004aad; color: #fff; }
+    header img { width: 68px; }
+    main { max-width: 1200px; margin: 26px auto; padding: 0 18px; }
+    .back-link { display: inline-block; margin-bottom: 16px; padding: 9px 13px; color: #fff; background: #004aad; border-radius: 6px; text-decoration: none; }
+    .panel { padding: 20px; background: #fff; border: 1px solid #dbeafe; border-radius: 10px; box-shadow: 0 4px 14px rgba(16, 42, 67, .08); }
+    .notifications-panel { margin-top: 18px; }
+    h2 { margin: 0 0 8px; color: #004aad; }
+    .scope, .record-count { color: #475569; }
+    .table-wrap { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; }
+    th, td { padding: 10px; border: 1px solid #dbeafe; text-align: left; vertical-align: top; }
+    th { background: #eff6ff; }
+    .empty { color: #475569; }
+    .error { color: #b91c1c; }
+    .notification { margin-top: 10px; padding: 12px; background: #f8fafc; border-left: 4px solid #2563eb; border-radius: 6px; }
+    .notification p { margin: 5px 0; }
+    @media (max-width: 640px) { main { padding: 0 10px; } .panel { padding: 14px; } }
+  </style>
+</head>
+<body data-page="coursework-qualification">
+  <header>
+    <img src="../images/PTU_logo.jpeg" alt="PTU Logo">
+    <h1>Coursework Qualification</h1>
+    <p>Persistent list of coursework-qualified scholars</p>
+  </header>
+  <main>
+    <a class="back-link" id="backToDashboard" href="../index.html">Back to Dashboard</a>
+    <section class="panel" aria-labelledby="qualificationTitle">
+      <h2 id="qualificationTitle">Qualified Scholars</h2>
+      <p class="scope" id="qualificationScope" aria-live="polite"></p>
+      <div id="courseworkQualificationRecords" aria-live="polite">Loading coursework qualification records...</div>
+    </section>
+    <section class="panel notifications-panel" aria-labelledby="notificationsTitle">
+      <h2 id="notificationsTitle">Saved Qualification and Marks Notifications</h2>
+      <div id="courseworkQualificationNotifications" aria-live="polite">Loading notifications...</div>
+    </section>
+  </main>
+  <script src="../js/qualification_dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="650" viewBox="0 0 980 650" role="img" aria-labelledby="title description">
+  <title id="title">Flow-path testing: coursework submission validation</title>
+  <desc id="description">A PTU portal coursework submission is checked for database errors, an existing registration, and registered department and subject matches. Cyclomatic complexity is four.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #172554; }
+      .title { font-size: 24px; font-weight: 700; }
+      .label { font-size: 17px; }
+      .small { font-size: 15px; font-weight: 700; }
+      .node { fill: #eff6ff; stroke: #2563eb; stroke-width: 2.5; }
+      .decision { fill: #fef3c7; stroke: #d97706; stroke-width: 2.5; }
+      .success { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.5; }
+      .failure { fill: #fee2e2; stroke: #dc2626; stroke-width: 2.5; }
+      .line { fill: none; stroke: #334155; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="980" height="650" fill="#ffffff"/>
+  <text x="490" y="38" text-anchor="middle" class="title">Flow-path testing: Coursework submission validation</text>
+
+  <ellipse cx="490" cy="85" rx="72" ry="27" class="node"/>
+  <text x="490" y="91" text-anchor="middle" class="label">Start</text>
+  <path d="M490 112 V140" class="line"/>
+
+  <rect x="340" y="140" width="300" height="62" rx="10" class="node"/>
+  <text x="490" y="166" text-anchor="middle" class="label">Receive coursework submission</text>
+  <text x="490" y="189" text-anchor="middle" class="label">and look up scholar registration</text>
+  <path d="M490 202 V233" class="line"/>
+
+  <polygon points="490,233 625,288 490,343 355,288" class="decision"/>
+  <text x="490" y="284" text-anchor="middle" class="label">Database error?</text>
+  <text x="490" y="307" text-anchor="middle" class="small">Decision 1</text>
+  <path d="M355 288 H165 V365" class="line"/>
+  <text x="250" y="275" class="small">Yes</text>
+  <path d="M490 343 V371" class="line"/>
+  <text x="502" y="362" class="small">No</text>
+
+  <polygon points="490,371 625,426 490,481 355,426" class="decision"/>
+  <text x="490" y="422" text-anchor="middle" class="label">Registration found?</text>
+  <text x="490" y="445" text-anchor="middle" class="small">Decision 2</text>
+  <path d="M355 426 H165" class="line"/>
+  <text x="250" y="413" class="small">No</text>
+  <path d="M490 481 V510" class="line"/>
+  <text x="502" y="500" class="small">Yes</text>
+
+  <polygon points="490,510 660,565 490,620 320,565" class="decision"/>
+  <text x="490" y="560" text-anchor="middle" class="label">All coursework matches</text>
+  <text x="490" y="583" text-anchor="middle" class="label">registered department/subjects?</text>
+  <text x="490" y="605" text-anchor="middle" class="small">Decision 3</text>
+
+  <path d="M625 288 H795 V315" class="line"/>
+  <rect x="690" y="315" width="210" height="56" rx="10" class="failure"/>
+  <text x="795" y="349" text-anchor="middle" class="label">Report database error</text>
+  <path d="M795 371 V398" class="line"/>
+  <ellipse cx="795" cy="423" rx="58" ry="23" class="node"/>
+  <text x="795" y="429" text-anchor="middle" class="label">End</text>
+
+  <path d="M165 365 V398" class="line"/>
+  <rect x="60" y="398" width="210" height="56" rx="10" class="failure"/>
+  <text x="165" y="432" text-anchor="middle" class="label">Report lookup error</text>
+  <path d="M165 454 V480" class="line"/>
+  <ellipse cx="165" cy="505" rx="58" ry="23" class="node"/>
+  <text x="165" y="511" text-anchor="middle" class="label">End</text>
+
+  <path d="M355 426 H300 V530 H270" class="line"/>
+  <text x="306" y="414" class="small">No</text>
+  <rect x="60" y="530" width="210" height="56" rx="10" class="failure"/>
+  <text x="165" y="554" text-anchor="middle" class="label">Reject: no coursework</text>
+  <text x="165" y="575" text-anchor="middle" class="label">registration found</text>
+  <path d="M165 586 V610" class="line"/>
+
+  <path d="M660 565 H795 V510" class="line"/>
+  <text x="700" y="550" class="small">Yes</text>
+  <rect x="690" y="450" width="210" height="56" rx="10" class="success"/>
+  <text x="795" y="484" text-anchor="middle" class="label">Accept submission</text>
+  <path d="M795 450 V448" class="line"/>
+
+  <path d="M320 565 H285 V620 H270" class="line"/>
+  <text x="292" y="553" class="small">No</text>
+  <rect x="60" y="610" width="210" height="32" rx="8" class="failure"/>
+  <text x="165" y="632" text-anchor="middle" class="small">Reject mismatched coursework</text>
+
+  <text x="490" y="645" text-anchor="middle" class="small">Cyclomatic complexity: M = 3 decision nodes + 1 = 4</text>
+</svg>

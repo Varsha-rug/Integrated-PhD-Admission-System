@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suggest Coursework - Diagnostic Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            color: #667eea;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .test-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 8px 8px 8px 0;
+            transition: background 0.3s;
+        }
+        .test-button:hover {
+            background: #764ba2;
+        }
+        .test-button.success {
+            background: #10b981;
+        }
+        .test-button.error {
+            background: #ef4444;
+        }
+        .output {
+            background: #1e293b;
+            color: #10b981;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 6px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .log-line {
+            margin: 4px 0;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .info { color: #3b82f6; }
+        .warn { color: #f59e0b; }
+        .loading { color: #f59e0b; animation: blink 1s infinite; }
+        @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0.5; } }
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status.ok { background: #d1fae5; color: #065f46; }
+        .status.err { background: #fee2e2; color: #991b1b; }
+        .divider {
+            border-top: 2px solid #e5e7eb;
+            margin: 15px 0;
+        }
+        .form-test {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #3b82f6;
+        }
+        .form-test label {
+            display: block;
+            margin: 10px 0 5px 0;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-test input, .form-test select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Suggest Coursework - Diagnostic Dashboard</h1>
+            <p>Testing all components of the Suggest Coursework feature</p>
+        </div>
+
+        <div class="grid">
+            <!-- API Connectivity Tests -->
+            <div class="card">
+                <h2>1. API Connectivity</h2>
+                <button class="test-button" onclick="testAPIBase()">Test Backend</button>
+                <button class="test-button" onclick="testScholarsAPI()">Test Scholars API</button>
+                <button class="test-button" onclick="testCoursesAPI()">Test Courses API</button>
+                <div class="output" id="apiOutput"></div>
+            </div>
+
+            <!-- Component Loading Tests -->
+            <div class="card">
+                <h2>2. Component Loading</h2>
+                <button class="test-button" onclick="testJSLoading()">Check JS Functions</button>
+                <button class="test-button" onclick="testHTMLElements()">Check HTML Elements</button>
+                <button class="test-button" onclick="testStorageData()">Check Storage/Data</button>
+                <div class="output" id="componentOutput"></div>
+            </div>
+
+            <!-- Data Flow Tests -->
+            <div class="card">
+                <h2>3. Data Flow Tests</h2>
+                <button class="test-button" onclick="testLoadSuggestFlow()">Simulate Load Flow</button>
+                <button class="test-button" onclick="testScholarSelection()">Test Scholar Select</button>
+                <button class="test-button" onclick="testCoursePopulation()">Test Course Population</button>
+                <div class="output" id="flowOutput"></div>
+            </div>
+
+            <!-- Modal Form Test -->
+            <div class="card">
+                <h2>4. Live Modal Test</h2>
+                <button class="test-button" onclick="openTestModal()">Open Test Modal</button>
+                <button class="test-button" onclick="closeTestModal()">Close Modal</button>
+                <button class="test-button" onclick="clearTestModal()">Clear Form</button>
+                <div id="testModalContainer" style="margin-top: 15px;"></div>
+                <div class="output" id="modalOutput"></div>
+            </div>
+
+            <!-- Utilities -->
+            <div class="card">
+                <h2>5. Utilities</h2>
+                <button class="test-button" onclick="clearCache()">Clear Cache</button>
+                <button class="test-button" onclick="goToDashboard()">Go to Dashboard</button>
+                <button class="test-button" onclick="reloadPage()">Reload Page</button>
+                <button class="test-button" onclick="openBrowserConsole()">Show Console Tip</button>
+                <div class="output" id="utilOutput"></div>
+            </div>
+
+            <!-- Summary -->
+            <div class="card">
+                <h2>6. Final Checklist</h2>
+                <div id="checklist" style="line-height: 2;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = '/api';
+        const logTo = (elemId, text, type = 'info') => {
+            const elem = document.getElementById(elemId);
+            if (!elem) return;
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            line.textContent = `[${type.toUpperCase()}] ${text}`;
+            elem.appendChild(line);
+            elem.scrollTop = elem.scrollHeight;
+        };
+
+        const clearLog = (elemId) => {
+            const elem = document.getElementById(elemId);
+            if (elem) elem.innerHTML = '';
+        };
+
+        // Test 1: API Base
+        async function testAPIBase() {
+            clearLog('apiOutput');
+            logTo('apiOutput', 'Testing connection to backend...', 'loading');
+            try {
+                const response = await fetch(`${BASE_URL}/supervisor/available-courses`, { timeout: 5000 });
+                if (response.ok) {
+                    logTo('apiOutput', '✓ Backend responding on this host', 'success');
+                    logTo('apiOutput', `Status: ${response.status}`, 'info');
+                } else {
+                    logTo('apiOutput', `✗ Backend returned status ${response.status}`, 'error');
+                }
+            } catch (e) {
+                logTo('apiOutput', `✗ Connection failed: ${e.message}`, 'error');
+                logTo('apiOutput', 'Make sure backend server is running', 'warn');
+            }
+        }
+
+        // Test 2: Scholars API
+        async function testScholarsAPI() {
+            clearLog('apiOutput');
+            logTo('apiOutput', 'Fetching from /api/supervisor/supervisor_it_1/scholars...', 'loading');
+            try {
+                const response = await fetch(`${BASE_URL}/supervisor/supervisor_it_1/scholars`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                logTo('apiOutput', `✓ Got ${data.length} scholar(s)`, 'success');
+                data.forEach((s, i) => {
+                    logTo('apiOutput', `Scholar ${i+1}: ${s.full_name} (${s.username}) - ${s.department}`, 'info');
+                });
+                if (data[0]) {
+                    logTo('apiOutput', `Sample fields: reg#=${data[0].registration_number}, dept=${data[0].department}, avg=${data[0].average_marks}`, 'info');
+                }
+            } catch (e) {
+                logTo('apiOutput', `✗ Error: ${e.message}`, 'error');
+            }
+        }
+
+        // Test 3: Courses API
+        async function testCoursesAPI() {
+            clearLog('apiOutput');
+            logTo('apiOutput', 'Fetching from /api/supervisor/available-courses...', 'loading');
+            try {
+                const response = await fetch(`${BASE_URL}/supervisor/available-courses`);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const data = await response.json();
+                logTo('apiOutput', `✓ Got ${data.length} total courses`, 'success');
+                const depts = {};
+                data.forEach(c => {
+                    if (!depts[c.dept]) depts[c.dept] = [];
+                    depts[c.dept].push(c);
+                });
+                Object.entries(depts).forEach(([dept, courses]) => {
+                    logTo('apiOutput', `${dept}: ${courses.length} courses`, 'info');
+                    courses.slice(0, 2).forEach(c => {
+                        logTo('apiOutput', `  - ${c.sid} ${c.sname}`, 'info');
+                    });
+                });
+            } catch (e) {
+                logTo('apiOutput', `✗ Error: ${e.message}`, 'error');
+            }
+        }
+
+        // Test 4: JS Loading
+        function testJSLoading() {
+            clearLog('componentOutput');
+            logTo('componentOutput', 'Checking if critical functions exist...', 'info');
+            const functions = ['openSuggestModal', 'loadSuggestList', 'displayScholarDetails', 'populateCoursesForDepartment', 'submitSuggestion'];
+            let allLoaded = true;
+            functions.forEach(fn => {
+                if (typeof window[fn] === 'function') {
+                    logTo('componentOutput', `✓ ${fn}()`, 'success');
+                } else {
+                    logTo('componentOutput', `✗ ${fn}() NOT FOUND`, 'error');
+                    allLoaded = false;
+                }
+            });
+            logTo('componentOutput', `\nResult: ${allLoaded ? 'All functions loaded ✓' : 'Some functions missing ✗'}`, 'info');
+        }
+
+        // Test 5: HTML Elements
+        function testHTMLElements() {
+            clearLog('componentOutput');
+            logTo('componentOutput', 'Checking for required HTML elements...', 'info');
+            const elements = {
+                'suggestModal': 'Modal container',
+                'suggestScholarSelect': 'Scholar dropdown',
+                'suggestCourse1': 'Course 1 dropdown',
+                'suggestCourse2': 'Course 2 dropdown',
+                'suggestCourse3': 'Course 3 dropdown',
+                'suggestCourse4': 'Course 4 dropdown',
+                'scholarDetailsDisplay': 'Scholar details container',
+                'displayScholarName': 'Scholar name display',
+                'displayScholarRegNo': 'Reg number display'
+            };
+            let allFound = true;
+            Object.entries(elements).forEach(([id, desc]) => {
+                if (document.getElementById(id)) {
+                    logTo('componentOutput', `✓ #${id} (${desc})`, 'success');
+                } else {
+                    logTo('componentOutput', `✗ #${id} (${desc}) NOT FOUND`, 'error');
+                    allFound = false;
+                }
+            });
+            logTo('componentOutput', `\nResult: ${allFound ? 'All elements found ✓' : 'Some elements missing ✗'}`, 'info');
+        }
+
+        // Test 6: Storage Data
+        function testStorageData() {
+            clearLog('componentOutput');
+            logTo('componentOutput', 'Checking global data and storage...', 'info');
+            logTo('componentOutput', `localStorage.username: ${localStorage.getItem('username') || 'NOT SET'}`, 'info');
+            logTo('componentOutput', `window.allScholars: ${window.allScholars ? `Array(${window.allScholars.length})` : 'NOT SET'}`, 'info');
+            logTo('componentOutput', `window.allAvailableCourses: ${window.allAvailableCourses ? `Array(${window.allAvailableCourses.length})` : 'NOT SET'}`, 'info');
+            if (window.allScholars) {
+                logTo('componentOutput', `\nScholars data:`, 'info');
+                window.allScholars.forEach(s => {
+                    logTo('componentOutput', `  ${s.username}: ${s.full_name}`, 'info');
+                });
+            }
+        }
+
+        // Test 7: Load Suggest Flow
+        async function testLoadSuggestFlow() {
+            clearLog('flowOutput');
+            logTo('flowOutput', 'Simulating loadSuggestList() execution...', 'loading');
+            try {
+                // Step 1: Get supervisorUsername
+                logTo('flowOutput', 'Step 1: Getting supervisor username...', 'info');
+                const supervisorUsername = localStorage.getItem('username') || 'supervisor_it_1';
+                logTo('flowOutput', `  Username: ${supervisorUsername}`, 'success');
+
+                // Step 2: Fetch scholars
+                logTo('flowOutput', 'Step 2: Fetching scholars...', 'info');
+                const scholarsRes = await fetch(`${BASE_URL}/supervisor/${supervisorUsername}/scholars`);
+                if (!scholarsRes.ok) throw new Error(`Scholars API returned ${scholarsRes.status}`);
+                const scholars = await scholarsRes.json();
+                logTo('flowOutput', `  ✓ Got ${scholars.length} scholar(s)`, 'success');
+
+                // Step 3: Fetch courses
+                logTo('flowOutput', 'Step 3: Fetching courses...', 'info');
+                const coursesRes = await fetch(`${BASE_URL}/supervisor/available-courses`);
+                if (!coursesRes.ok) throw new Error(`Courses API returned ${coursesRes.status}`);
+                const courses = await coursesRes.json();
+                logTo('flowOutput', `  ✓ Got ${courses.length} course(s)`, 'success');
+
+                // Step 4: Store in window
+                logTo('flowOutput', 'Step 4: Storing in window object...', 'info');
+                window.allScholars = scholars;
+                window.allAvailableCourses = courses;
+                logTo('flowOutput', `  ✓ window.allScholars set`, 'success');
+                logTo('flowOutput', `  ✓ window.allAvailableCourses set`, 'success');
+
+                logTo('flowOutput', '\n✓ Flow completed successfully!', 'success');
+            } catch (e) {
+                logTo('flowOutput', `\n✗ Error: ${e.message}`, 'error');
+                logTo('flowOutput', 'This is why data is not showing!', 'error');
+            }
+        }
+
+        // Test 8: Scholar Selection
+        function testScholarSelection() {
+            clearLog('flowOutput');
+            logTo('flowOutput', 'Testing scholar selection...', 'info');
+            if (!window.allScholars || window.allScholars.length === 0) {
+                logTo('flowOutput', '✗ No scholars in window.allScholars. Run Test 7 first.', 'error');
+                return;
+            }
+            const scholar = window.allScholars[0];
+            logTo('flowOutput', `Selected: ${scholar.full_name}`, 'info');
+            logTo('flowOutput', `Details would display:`, 'info');
+            logTo('flowOutput', `  Name: ${scholar.full_name}`, 'info');
+            logTo('flowOutput', `  Reg#: ${scholar.registration_number}`, 'info');
+            logTo('flowOutput', `  Dept: ${scholar.department}`, 'info');
+            logTo('flowOutput', `  Username: ${scholar.username}`, 'info');
+            logTo('flowOutput', `  Programme: ${scholar.programme}`, 'info');
+            logTo('flowOutput', `  Research Title: ${scholar.research_title}`, 'info');
+            logTo('flowOutput', `  Broad Area: ${scholar.broad_area}`, 'info');
+            logTo('flowOutput', `  Average: ${scholar.average_marks}`, 'info');
+        }
+
+        // Test 9: Course Population
+        function testCoursePopulation() {
+            clearLog('flowOutput');
+            logTo('flowOutput', 'Testing course population...', 'info');
+            if (!window.allScholars || window.allScholars.length === 0) {
+                logTo('flowOutput', '✗ No scholars in window.allScholars', 'error');
+                return;
+            }
+            if (!window.allAvailableCourses || window.allAvailableCourses.length === 0) {
+                logTo('flowOutput', '✗ No courses in window.allAvailableCourses', 'error');
+                return;
+            }
+            const scholar = window.allScholars[0];
+            const dept = scholar.department;
+            logTo('flowOutput', `Department: ${dept}`, 'info');
+            const deptCourses = window.allAvailableCourses.filter(c => c.dept === dept);
+            logTo('flowOutput', `Found ${deptCourses.length} courses for ${dept}:`, 'success');
+            deptCourses.forEach(c => {
+                logTo('flowOutput', `  ${c.sid} - ${c.sname}`, 'info');
+            });
+        }
+
+        // Test 10: Open Test Modal
+        function openTestModal() {
+            clearLog('modalOutput');
+            const container = document.getElementById('testModalContainer');
+            container.innerHTML = `
+                <div style="border: 2px solid #667eea; padding: 15px; border-radius: 8px; background: #f0f7ff;">
+                    <h3>Live Modal Test Form</h3>
+                    <div class="form-test">
+                        <label for="testScholarSelect">Select Scholar:</label>
+                        <select id="testScholarSelect" onchange="testFormChange()">
+                            <option value="">-- Loading --</option>
+                        </select>
+                        
+                        <div id="testDetails" style="display:none; margin-top: 15px; padding: 10px; background: white; border-radius: 4px;">
+                            <strong>Scholar Details:</strong>
+                            <p>Name: <span id="testName"></span></p>
+                            <p>Reg No: <span id="testRegNo"></span></p>
+                            <p>Department: <span id="testDept"></span></p>
+                            <p>Username: <span id="testUsername"></span></p>
+                        </div>
+
+                        <label for="testCourse1" style="margin-top: 15px;">Course 1:</label>
+                        <select id="testCourse1">
+                            <option value="">-- Select Course --</option>
+                        </select>
+
+                        <label for="testCourse2">Course 2:</label>
+                        <select id="testCourse2">
+                            <option value="">-- Select Course --</option>
+                        </select>
+
+                        <button class="test-button" onclick="testFormSubmit()" style="margin-top: 15px;">Submit Test</button>
+                    </div>
+                </div>
+            `;
+            logTo('modalOutput', 'Modal form opened. Loading data...', 'loading');
+            testLoadSuggestFlow().then(() => {
+                logTo('modalOutput', '', 'info');
+                populateTestForm();
+            });
+        }
+
+        function populateTestForm() {
+            if (!window.allScholars || window.allScholars.length === 0) {
+                logTo('modalOutput', 'No scholars to populate', 'error');
+                return;
+            }
+            const select = document.getElementById('testScholarSelect');
+            select.innerHTML = '<option value="">-- Select a Scholar --</option>';
+            window.allScholars.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.username;
+                opt.textContent = `${s.full_name} (${s.registration_number}) - ${s.department}`;
+                select.appendChild(opt);
+            });
+            logTo('modalOutput', `✓ Populated ${window.allScholars.length} scholar(s)`, 'success');
+        }
+
+        function testFormChange() {
+            const select = document.getElementById('testScholarSelect');
+            const username = select.value;
+            if (!username) {
+                document.getElementById('testDetails').style.display = 'none';
+                return;
+            }
+            const scholar = window.allScholars.find(s => s.username === username);
+            if (scholar) {
+                document.getElementById('testName').textContent = scholar.full_name;
+                document.getElementById('testRegNo').textContent = scholar.registration_number;
+                document.getElementById('testDept').textContent = scholar.department;
+                document.getElementById('testUsername').textContent = scholar.username;
+                document.getElementById('testDetails').style.display = 'block';
+                populateTestCourses(scholar.department);
+                logTo('modalOutput', `✓ Scholar details displayed for ${scholar.full_name}`, 'success');
+            }
+        }
+
+        function populateTestCourses(dept) {
+            const deptCourses = window.allAvailableCourses.filter(c => c.dept === dept);
+            ['testCourse1', 'testCourse2'].forEach(id => {
+                const select = document.getElementById(id);
+                select.innerHTML = '<option value="">-- Select Course --</option>';
+                deptCourses.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.sid;
+                    opt.textContent = `${c.sid} ${c.sname}`;
+                    select.appendChild(opt);
+                });
+            });
+            logTo('modalOutput', `✓ Populated ${deptCourses.length} courses for ${dept}`, 'success');
+        }
+
+        function testFormSubmit() {
+            const scholar = document.getElementById('testScholarSelect').value;
+            const c1 = document.getElementById('testCourse1').value;
+            const c2 = document.getElementById('testCourse2').value;
+            if (!scholar || !c1 || !c2) {
+                logTo('modalOutput', 'Please select all fields', 'warn');
+                return;
+            }
+            logTo('modalOutput', `✓ Form valid: scholar=${scholar}, courses=[${c1},${c2}]`, 'success');
+        }
+
+        function closeTestModal() {
+            document.getElementById('testModalContainer').innerHTML = '';
+            clearLog('modalOutput');
+        }
+
+        function clearTestModal() {
+            document.getElementById('testScholarSelect').value = '';
+            document.getElementById('testDetails').style.display = 'none';
+            clearLog('modalOutput');
+        }
+
+        // Utilities
+        function clearCache() {
+            clearLog('utilOutput');
+            localStorage.clear();
+            sessionStorage.clear();
+            window.allScholars = null;
+            window.allAvailableCourses = null;
+            logTo('utilOutput', '✓ Cache cleared', 'success');
+            logTo('utilOutput', 'localStorage: cleared', 'info');
+            logTo('utilOutput', 'sessionStorage: cleared', 'info');
+            logTo('utilOutput', 'window globals: cleared', 'info');
+        }
+
+        function goToDashboard() {
+            window.location.href = '/dashboards/supervisor_dashboard.html';
+        }
+
+        function reloadPage() {
+            window.location.reload(true);
+        }
+
+        function openBrowserConsole() {
+            clearLog('utilOutput');
+            logTo('utilOutput', 'HOW TO USE BROWSER CONSOLE:', 'info');
+            logTo('utilOutput', 'Press F12 to open DevTools', 'info');
+            logTo('utilOutput', 'Click Console tab', 'info');
+            logTo('utilOutput', 'Type: console.log(window.allScholars)', 'info');
+            logTo('utilOutput', 'Press Enter to see data', 'info');
+            logTo('utilOutput', '\nType: window.allScholars', 'info');
+            logTo('utilOutput', 'This shows all stored scholars', 'info');
+        }
+
+        // Update checklist
+        window.addEventListener('load', () => {
+            console.log('Diagnostic dashboard loaded');
+            updateChecklist();
+        });
+
+        function updateChecklist() {
+            const checks = [
+                ['Backend Running', !!navigator.onLine, 'Check: Can you ping ?'],
+                ['JavaScript Loaded', typeof openSuggestModal === 'function', 'Functions should be defined'],
+                ['HTML Elements Present', !!document.getElementById('suggestModal'), 'Modal should exist'],
+                ['Scholars Data', !!window.allScholars, 'Should load when modal opens'],
+                ['Courses Data', !!window.allAvailableCourses, 'Should load when modal opens']
+            ];
+            const html = checks.map(([label, status, hint]) => `
+                <div style="padding: 10px; margin: 5px 0; background: ${status ? '#d1fae5' : '#fee2e2'}; border-radius: 4px; border-left: 4px solid ${status ? '#10b981' : '#ef4444'};">
+                    <strong>${status ? '✓' : '✗'} ${label}</strong>
+                    <div style="font-size: 12px; color: #666; margin-top: 3px;">${hint}</div>
+                </div>
+            `).join('');
+            document.getElementById('checklist').innerHTML = html;
+        }
+    </script>
+</body>
+</html>

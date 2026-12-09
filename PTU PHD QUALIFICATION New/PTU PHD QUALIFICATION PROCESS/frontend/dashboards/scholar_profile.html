@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholar Profile - PTU PhD Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #004aad;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .top-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            background-color: #f0f4ff;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .logout-btn {
+            background-color: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #dc2626;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .profile-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #004aad;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #004aad;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-grid .form-group {
+            grid-column: span 1;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        textarea,
+        select {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #004aad;
+            box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .display-field {
+            padding: 10px 12px;
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            background-color: #004aad;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background-color: #1e56d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 74, 173, 0.3);
+        }
+
+        .btn-cancel {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-edit {
+            background-color: #10b981;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-edit:hover {
+            background-color: #059669;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .alert.success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+            display: block;
+        }
+
+        .alert.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+            display: block;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .edit-mode .display-field {
+            display: none;
+        }
+
+        .view-mode input[type="text"],
+        .view-mode input[type="email"],
+        .view-mode input[type="number"],
+        .view-mode textarea,
+        .view-mode select {
+            display: none;
+        }
+
+        .view-mode .edit-controls {
+            display: none;
+        }
+
+        .edit-mode .edit-controls {
+            display: flex;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .loading::after {
+            content: '';
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #d1d5db;
+            border-top-color: #004aad;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .back-link {
+            color: #004aad;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: inline-block;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Scholar Profile</h1>
+            <p>View and manage your academic information</p>
+        </div>
+
+        <div class="top-info">
+            <span id="username-display" style="font-weight: 600; color: #004aad;">Loading...</span>
+            <button class="logout-btn" onclick="window.location.href='./scholar_dashboard.html'" style="background:#1e3a8a;color:#fff;border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;">← Back to Scholar Dashboard</button>
+        </div>
+
+        <div class="content">
+            <a href="./scholar_dashboard.html" class="back-link">← Back to Dashboard</a>
+
+            <div id="alert" class="alert"></div>
+
+            <div id="content-area" class="loading">Loading profile...</div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_URL = '/api';
+        let currentUsername = localStorage.getItem('username') || '';
+        let isEditMode = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadProfile);
+
+        async function loadProfile() {
+            if (!currentUsername || localStorage.getItem('role') !== 'scholar') {
+                window.location.href = '../index.html';
+                return;
+            }
+            try {
+                document.getElementById('username-display').textContent = `Username: ${currentUsername}`;
+                
+                const response = await fetch(`${BASE_URL}/scholar/profile/${currentUsername}`);
+                
+                if (!response.ok) {
+                    if (response.status === 404) {
+                        showAlert('Profile not found. Creating new profile...', 'error');
+                        showEmptyProfile();
+                        return;
+                    }
+                    throw new Error('Failed to load profile');
+                }
+
+                const profile = await response.json();
+                renderProfile(profile);
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                showAlert('Error loading profile: ' + error.message, 'error');
+                showEmptyProfile();
+            }
+        }
+
+        function renderProfile(profile) {
+            const html = `
+                <form id="profileForm" onsubmit="handleSave(event)">
+                    <div class="profile-section">
+                        <h3 class="section-title">Basic Information</h3>
+                        <div class="profile-grid">
+                            <div class="form-group">
+                                <label for="full_name">Full Name</label>
+                                <input type="text" id="full_name" name="full_name" value="${profile.full_name || ''}" readonly />
+                                <div class="display-field">${profile.full_name || 'Not provided'}</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="registration_number">Registration Number</label>
+                                <input type="text" id="registration_number" name="registration_number" value="${profile.registration_number || ''}" readonly />
+                                <div class="display-field">${profile.registration_number || 'Not provided'}</div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                    <input type="text" id="department" name="department" value="${profile.department || ''}" readonly />
+                                    <select id="department-select" name="department" style="display: none;">
+                                        <option value="">Select Department</option>
+                                        <option value="IT">IT</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="CSE">CSE</option>
+                                        <option value="EEE">EEE</option>
+                                        <option value="Civil">Civil</option>
+                                        <option value="Mech">Mech</option>
+                                    </select>
+                                    <div class="display-field">${profile.department || 'Not provided'}</div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="programme">Programme</label>
+                                <input type="text" id="programme" name="programme" value="${profile.programme || ''}" readonly />
+                                <div class="display-field">${profile.programme || 'Not provided'}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3 class="section-title">Research Information</h3>
+                        <div class="profile-grid">
+                            <div class="form-group full-width">
+                                <label for="broad_area">Broad Area of Research</label>
+                                <input type="text" id="broad_area" name="broad_area" value="${profile.broad_area || ''}" readonly />
+                                <div class="display-field">${profile.broad_area || 'Not provided'}</div>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="research_title">Title of Research</label>
+                                <textarea id="research_title" name="research_title" readonly>${profile.research_title || ''}</textarea>
+                                <div class="display-field">${profile.research_title || 'Not provided'}</div>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label for="guide_username">Guide/Supervisor Name</label>
+                                <input type="text" id="guide_username" name="guide_username" value="${profile.guide_username || ''}" readonly />
+                                <div class="display-field">${profile.guide_username || 'Not assigned'}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-edit" onclick="toggleEditMode()">Edit Profile</button>
+                        <div class="edit-controls" style="display: none; gap: 12px;">
+                            <button type="submit" class="btn-save">Save Changes</button>
+                            <button type="button" class="btn-cancel" onclick="cancelEdit()">Cancel</button>
+                        </div>
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+        }
+
+        function showEmptyProfile() {
+            const html = `
+                <form id="profileForm" onsubmit="handleSave(event)">
+                    <div class="profile-section">
+                        <h3 class="section-title">Basic Information</h3>
+                        <div class="profile-grid">
+                            <div class="form-group">
+                                <label for="full_name">Full Name</label>
+                                <input type="text" id="full_name" name="full_name" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="registration_number">Registration Number</label>
+                                <input type="text" id="registration_number" name="registration_number" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="department">Department</label>
+                                <select id="department" name="department">
+                                    <option value="">Select Department</option>
+                                    <option value="IT">IT</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="EEE">EEE</option>
+                                    <option value="Civil">Civil</option>
+                                    <option value="Mech">Mech</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="programme">Programme</label>
+                                <input type="text" id="programme" name="programme" placeholder="PhD / MPhil" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <h3 class="section-title">Research Information</h3>
+                        <div class="profile-grid">
+                            <div class="form-group full-width">
+                                <label for="broad_area">Broad Area of Research</label>
+                                <input type="text" id="broad_area" name="broad_area" />
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="research_title">Title of Research</label>
+                                <textarea id="research_title" name="research_title"></textarea>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <label for="guide_username">Guide/Supervisor Username</label>
+                                <input type="text" id="guide_username" name="guide_username" placeholder="e.g., supervisor_it_1" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn-save">Create Profile</button>
+                        <button type="button" class="btn-cancel" onclick="window.location.href='./scholar_dashboard.html'">Cancel</button>
+                    </div>
+                </form>
+            `;
+
+            document.getElementById('content-area').innerHTML = html;
+        }
+
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            const form = document.getElementById('profileForm');
+            
+            if (isEditMode) {
+                form.classList.add('edit-mode');
+                form.classList.remove('view-mode');
+                // Show inputs
+                document.querySelectorAll('input, textarea, select').forEach(el => {
+                    el.removeAttribute('readonly');
+                });
+                // Show edit controls
+                document.querySelector('.edit-controls').style.display = 'flex';
+                document.querySelector('.btn-edit').style.display = 'none';
+            } else {
+                cancelEdit();
+            }
+        }
+
+        function cancelEdit() {
+            isEditMode = false;
+            loadProfile();
+        }
+
+        async function handleSave(event) {
+            event.preventDefault();
+
+            const formData = {
+                username: currentUsername,
+                full_name: document.getElementById('full_name').value,
+                registration_number: document.getElementById('registration_number').value,
+                department: document.getElementById('department').value || document.getElementById('department-select').value,
+                programme: document.getElementById('programme').value,
+                broad_area: document.getElementById('broad_area').value,
+                research_title: document.getElementById('research_title').value,
+                guide_username: document.getElementById('guide_username').value
+            };
+
+            try {
+                const response = await fetch(`${BASE_URL}/scholar/profile`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) throw new Error('Failed to save profile');
+
+                showAlert('Profile saved successfully!', 'success');
+                isEditMode = false;
+                setTimeout(loadProfile, 500);
+            } catch (error) {
+                console.error('Error saving profile:', error);
+                showAlert('Error saving profile: ' + error.message, 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert ${type}`;
+            setTimeout(() => {
+                alertDiv.className = 'alert';
+            }, 5000);
+        }
+
+        function goBackToRespectiveDashboard() {
+            const host = window.location.hostname || 'localhost'; window.location.href = 'http://' + host + ':8000/#rd';
+        }
+
+        function logout() {
+            goBackToResearchDirector();
+        }
+    </script>
+</body>
+</html>
